@@ -1,10 +1,9 @@
-name: 📊 策略统计表每日自动更新（追加式·不改历史）
+name: 📊 策略统计表每日自动更新（v2 · 完整性保护 · 追加式）
 
 on:
   # 每个交易日北京时间 15:30（UTC 07:30）运行，确保收盘后 K 线已生成
   schedule:
     - cron: '30 7 * * 1-5'
-  # 支持网页手动触发
   workflow_dispatch:
 
 permissions:
@@ -30,8 +29,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 运行统计表增量更新脚本
-        run: python update_ledger_script.py
+      - name: 运行 v2 增量更新（含完整性校验）
+        # --refresh-view: 即使无新记录也重算动态视图；原始记录区与指纹不受影响
+        run: python update_ledger_v2.py --refresh-view
 
       - name: 提交并推送（仅当文件有变化）
         run: |
@@ -41,7 +41,7 @@ jobs:
             echo "✅ 无新记录，跳过提交"
             exit 0
           fi
-          git add "策略每日调仓与盈亏统计表.md" update_ledger_script.py .github/workflows/ledger_auto_update.yml
-          git commit -m "chore(ledger): auto append daily trade & PnL records [skip ci]"
+          git add "策略每日调仓与盈亏统计表.md"
+          git commit -m "chore(ledger): append daily records [skip ci]"
           git pull --rebase origin main || true
           git push origin main
