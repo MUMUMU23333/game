@@ -153,7 +153,7 @@ def send_wecom_markdown(webhook_url: str, title: str, content: str, push_key: st
     try:
         from feishu_push_helper import send_feishu_card
         if send_feishu_card("wufu_5_2", f"🧧 {title}", content, "五福5.2策略"):
-            mark_pushed(push_key)
+            record_push_cache(push_key)
             return True
     except Exception as e:
         print(f"⚠️ [飞书推送异常] {e}")
