@@ -56,6 +56,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          WUFU_5_2_FEISHU_WEBHOOK: ${{ secrets.WUFU_5_2_FEISHU_WEBHOOK }}
+          WUFU_5_2_FEISHU_SECRET: ${{ secrets.WUFU_5_2_FEISHU_SECRET }}
         run: |
           cd quant_strategies/wufu_5_2
           python wufu_5_2_local_bot.py --force

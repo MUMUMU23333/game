@@ -64,6 +64,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           GODKING_WEBHOOK: ${{ secrets.GODKING_WEBHOOK }}
+          GODKING_FEISHU_WEBHOOK: ${{ secrets.GODKING_FEISHU_WEBHOOK }}
+          GODKING_FEISHU_SECRET: ${{ secrets.GODKING_FEISHU_SECRET }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
         run: |
@@ -76,6 +78,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_WEBHOOK: ${{ secrets.CHINEXT_BANK_FEISHU_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_SECRET: ${{ secrets.CHINEXT_BANK_FEISHU_SECRET }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: |
           python chinext_bank_strategy_notifier.py --push
@@ -87,6 +91,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           CROSS_MARKET_WEBHOOK: ${{ secrets.CROSS_MARKET_WEBHOOK }}
+          CROSS_MARKET_FEISHU_WEBHOOK: ${{ secrets.CROSS_MARKET_FEISHU_WEBHOOK }}
+          CROSS_MARKET_FEISHU_SECRET: ${{ secrets.CROSS_MARKET_FEISHU_SECRET }}
           GODKING_WEBHOOK: ${{ secrets.GODKING_WEBHOOK }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: |

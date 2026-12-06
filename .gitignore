@@ -28,3 +28,6 @@ config_secrets.py
 
 # Scratch temporary test files
 scratch/
+
+feishu_config.local.json
+*.local.json

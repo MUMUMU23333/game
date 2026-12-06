@@ -46,5 +46,8 @@ jobs:
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          FUND_ROTATION_FEISHU_WEBHOOK: ${{ secrets.FUND_ROTATION_FEISHU_WEBHOOK }}
+          FUND_ROTATION_FEISHU_SECRET: ${{ secrets.FUND_ROTATION_FEISHU_SECRET }}
         run: |
           python fund_rotation_notifier.py

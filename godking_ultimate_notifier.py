@@ -42,13 +42,13 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
-# 默认企业微信 Webhook 专用地址 (优先读取 GODKING_WEBHOOK，其次 WECOM_WEBHOOK / CHINEXT_BANK_WEBHOOK)
+# 默认推送 Webhook（仅从环境变量读取，严禁硬编码）
 GODKING_WEBHOOK = (
     os.environ.get('GODKING_WEBHOOK') or
     os.environ.get('WECOM_WEBHOOK') or
     os.environ.get('CHINEXT_BANK_WEBHOOK') or
-    "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ff8a4364-c59a-4e7e-957d-7f1ce2e16a8c"
-)
+    ""
+).strip()
 CHINEXT_BANK_WEBHOOK = GODKING_WEBHOOK
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -918,7 +918,14 @@ class GodKingUltimateNotifier:
         return card
 
     def send_wecom_notification(self, card_md: str) -> bool:
-        """发送企业微信 Webhook 消息"""
+        """优先通过飞书签名推送，未配置时回退企业微信 Webhook。"""
+        try:
+            from feishu_push_helper import send_feishu_card
+            if send_feishu_card("godking", "👑 终极神王体 · 71矛策略决策雷达", card_md, "71矛策略"):
+                return True
+        except Exception as e:
+            print(f"[!] [终极神王体 · 71矛全天候巅峰版] 飞书推送异常: {e}")
+
         if not self.webhook_url or "YOUR_KEY" in self.webhook_url:
             print("[!] Webhook 未配置或无效，跳过推送")
             return False

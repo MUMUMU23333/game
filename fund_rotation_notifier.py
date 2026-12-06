@@ -43,8 +43,8 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
-# 企业微信与推送 Webhook 配置
-DEFAULT_WECOM_WEBHOOK = (os.environ.get('WECOM_WEBHOOK') or "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=8b74cac3-9fc2-497c-a287-b591246e3393")
+# 推送 Webhook 配置（仅从环境变量读取，严禁硬编码）
+DEFAULT_WECOM_WEBHOOK = os.environ.get('WECOM_WEBHOOK', '').strip()
 PUSHPLUS_TOKEN = os.environ.get('PUSHPLUS_TOKEN', '')
 SERVERCHAN_KEY = os.environ.get('SERVERCHAN_KEY', '')
 
@@ -564,11 +564,7 @@ class FundBarbell85Notifier:
 
 
     def send_wecom_notification(self, decision: dict):
-        """发送企业微信 Markdown 格式决策通知（已升级钱学森防磨损铁锁与 Google TimesFM 版）"""
-        if not self.webhook_url:
-            print("⚠️ 未配置企业微信 Webhook，跳过推送")
-            return
-
+        """发送决策通知（优先飞书签名推送，未配置时回退企业微信 Webhook）"""
         us_text = ""
         if decision.get('us_premarket', {}).get('detail'):
             us_text = f"\n> 🌙 **美股盘前前瞻**: 龙头均值 **{decision['us_premarket']['avg_pct']:+.2f}%**\n> 细节: `{decision['us_premarket']['detail']}`\n"
@@ -602,6 +598,17 @@ class FundBarbell85Notifier:
 ---
 > 💡 *【GodKing 10.0 Sovereign 终极大圆满】5年总收益 +501.74% (CAGR +36.23%) · 2026实战 +109.08% · 最大回撤 -26.77% · 胜率 60.3% · 钱学森四重防磨损铁锁护航 🛡️*
 """
+        try:
+            from feishu_push_helper import send_feishu_card
+            if send_feishu_card("fund_rotation", "👑 基金轮动策略 · 盘中决策指令", content, "基金策略"):
+                return
+        except Exception as e:
+            print(f"❌ 飞书推送失败: {e}")
+
+        if not self.webhook_url:
+            print("⚠️ 未配置推送 Webhook，跳过推送")
+            return
+
         payload = {"msgtype": "markdown", "markdown": {"content": content}}
         try:
             r = self.session.post(self.webhook_url, json=payload, timeout=10)

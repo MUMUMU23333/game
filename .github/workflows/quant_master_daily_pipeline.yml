@@ -54,6 +54,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          SEVEN_STARS_FEISHU_WEBHOOK: ${{ secrets.SEVEN_STARS_FEISHU_WEBHOOK }}
+          SEVEN_STARS_FEISHU_SECRET: ${{ secrets.SEVEN_STARS_FEISHU_SECRET }}
         run: |
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:47
@@ -70,10 +72,17 @@ jobs:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           GODKING_WEBHOOK: ${{ secrets.GODKING_WEBHOOK }}
           CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_WEBHOOK: ${{ secrets.CHINEXT_BANK_FEISHU_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_SECRET: ${{ secrets.CHINEXT_BANK_FEISHU_SECRET }}
+          GODKING_FEISHU_WEBHOOK: ${{ secrets.GODKING_FEISHU_WEBHOOK }}
+          GODKING_FEISHU_SECRET: ${{ secrets.GODKING_FEISHU_SECRET }}
+          FUND_ROTATION_FEISHU_WEBHOOK: ${{ secrets.FUND_ROTATION_FEISHU_WEBHOOK }}
+          FUND_ROTATION_FEISHU_SECRET: ${{ secrets.FUND_ROTATION_FEISHU_SECRET }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
         run: |
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:48
@@ -97,6 +106,8 @@ jobs:
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          WUFU_5_2_FEISHU_WEBHOOK: ${{ secrets.WUFU_5_2_FEISHU_WEBHOOK }}
+          WUFU_5_2_FEISHU_SECRET: ${{ secrets.WUFU_5_2_FEISHU_SECRET }}
         run: |
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:55

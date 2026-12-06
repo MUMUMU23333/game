@@ -159,13 +159,13 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(BASE_DIR, ".cross_market_apex_state.json")
 CACHE_FILE = os.path.join(BASE_DIR, ".cross_market_apex_cache.json")
 
-# 企业微信 Webhook (默认指向跨市场夜盘专用机器人通道)
+# 企业微信 Webhook（仅从环境变量读取，严禁硬编码）
 WECOM_WEBHOOK = (
     os.environ.get("CROSS_MARKET_WEBHOOK") or
     os.environ.get("GODKING_WEBHOOK") or
     os.environ.get("WECOM_WEBHOOK") or
-    "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=733198ae-6848-4c0a-9aa8-6898da878c56"
-)
+    ""
+).strip()
 
 
 class CrossMarketApexEngine:
@@ -932,7 +932,14 @@ class CrossMarketApexEngine:
         return "\n".join(md)
 
     def push_to_wecom(self, markdown_text: str) -> bool:
-        """推送至企业微信机器人 (支持自动 4096 字节智能切分保护)"""
+        """优先通过飞书签名推送，未配置时回退企业微信机器人。"""
+        try:
+            from feishu_push_helper import send_feishu_card
+            if send_feishu_card("cross_market", "🌙 跨市场夜盘映射策略决策雷达", markdown_text, "美股夜盘"):
+                return True
+        except Exception as e:
+            print(f"[!] 飞书推送异常: {e}")
+
         if not self.webhook_url:
             print("[!] 未配置 Webhook URL，跳过推送")
             return False

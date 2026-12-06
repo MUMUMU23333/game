@@ -37,7 +37,11 @@ jobs:
         run: |
           python precision_scheduler.py --target 14:47
 
-      - name: 执行七星量化策略计算与企业微信推送
+      - name: 执行七星量化策略计算与飞书推送
+        env:
+          SEVEN_STARS_FEISHU_WEBHOOK: ${{ secrets.SEVEN_STARS_FEISHU_WEBHOOK }}
+          SEVEN_STARS_FEISHU_SECRET: ${{ secrets.SEVEN_STARS_FEISHU_SECRET }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: |
           cd quant_strategies/seven_stars
           python local_etf_quant_bot.py --now

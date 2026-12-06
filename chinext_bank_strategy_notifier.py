@@ -42,11 +42,8 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
-# 默认企业微信 Webhook 专用地址 (科创银行轮动策略专用群)
-CHINEXT_BANK_WEBHOOK = (
-    os.environ.get('CHINEXT_BANK_WEBHOOK') or
-    "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ff8a4364-c59a-4e7e-957d-7f1ce2e16a8c"
-)
+# 默认推送 Webhook（仅从环境变量读取，严禁硬编码）
+CHINEXT_BANK_WEBHOOK = os.environ.get('CHINEXT_BANK_WEBHOOK', '').strip()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(BASE_DIR, ".chinext_bank_push_cache.json")
@@ -663,7 +660,14 @@ class StarBankOmniV59Notifier:
         return card
 
     def send_wecom_notification(self, card_md: str) -> bool:
-        """发送企业微信 Webhook 消息"""
+        """优先通过飞书签名推送，未配置时回退企业微信 Webhook。"""
+        try:
+            from feishu_push_helper import send_feishu_card
+            if send_feishu_card("chinext_bank", "🏦 科创-银行轮动策略决策报告", card_md, "科创-银行轮动"):
+                return True
+        except Exception as e:
+            print(f"[!] 飞书推送异常: {e}")
+
         if not self.webhook_url or "YOUR_KEY" in self.webhook_url:
             print("[!] Webhook 未配置或无效，跳过推送")
             return False
