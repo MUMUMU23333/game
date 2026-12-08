@@ -1,11 +1,24 @@
 {
-  "strategy": "Fund-Sovereign Apex Barbell 8.5",
+  "strategy": "Dual-Track 50% S1 + 50% S3 (21-Fund Elite Pool)",
   "holding_code": "024417",
   "holding_name": "华夏上证科创板半导体材料设备C",
   "entry_date": "2026-12-04",
-  "entry_nav": 3.1747,
-  "peak_nav": 3.2817,
-  "last_action": "ROTATE_FROM_025489_TO_024417",
-  "last_action_date": "2026-12-04 14:48:54",
-  "is_in_position": true
+  "tracks": {
+    "track1": {
+      "label": "轨道A · 策略1 (50%资金 · r20>20%或Bias20>12%屏蔽)",
+      "holding_code": "024417",
+      "holding_name": "华夏上证科创板半导体材料设备C",
+      "entry_date": "2026-12-04",
+      "last_action": "ROTATE_FROM_025489_TO_024417",
+      "last_action_date": "2026-12-04 14:48:54"
+    },
+    "track3": {
+      "label": "轨道B · 策略3 (50%资金 · 近3日r3>4%屏蔽)",
+      "holding_code": "024417",
+      "holding_name": "华夏上证科创板半导体材料设备C",
+      "entry_date": "2026-12-04",
+      "last_action": "ROTATE_FROM_025489_TO_024417",
+      "last_action_date": "2026-12-04 14:48:54"
+    }
+  }
 }

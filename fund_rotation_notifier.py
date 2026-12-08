@@ -75,6 +75,7 @@ FULL_UNIVERSE = {
 MIN_HOLD_DAYS = 30
 BASE_BUFFER = 5.0
 SHIELD_CODE = '003377'
+TOTAL_CAPITAL = float(os.environ.get('FUND_TOTAL_CAPITAL', '20000'))
 
 
 class DualTrackFundNotifier:
@@ -508,28 +509,30 @@ class DualTrackFundNotifier:
     def send_wecom_notification(self, decision: dict):
         """发送双轨并行决策通知（优先飞书签名推送，回退企业微信）"""
         t1, t3 = decision['track1'], decision['track3']
+        half_cap = TOTAL_CAPITAL * 0.5
         us_text = f"\n> 🌙 **美股油气盘前**: 均值 **{decision['us_premarket']['avg_pct']:+.2f}%** | `{decision['us_premarket']['detail']}`\n" if decision.get('us_premarket', {}).get('detail') else ""
 
         content = f"""### 👑【双轨并行 21只精华池 · 50%策略1 + 50%策略3】盘中决策指令
 > **巡检时间**: `{decision['check_time']}`
+> **配置资金**: **`{TOTAL_CAPITAL:,.0f} 元`** (轨道A **`{half_cap:,.0f} 元`** + 轨道B **`{half_cap:,.0f} 元`**)
 > **宏观状态**: **{decision['state']}**
 > **大宗雷达**: {decision['gold_desc']}
 > **全池榜首**: `{decision['best_tech']['code']}` {decision['best_tech']['name']} (得分 `{decision['best_tech']['score']:+.2f}`){us_text}
 ---
-#### 🅰️ 轨道 A (50% 资金 · 策略 1：`r20>20%` 或 `Bias20>12%` 屏蔽)
+#### 🅰️ 轨道 A (`{half_cap:,.0f} 元` · 50% 策略 1：`r20>20%` 或 `Bias20>12%` 屏蔽)
 - **指令**: {t1['action_title']}
 - **标的**: **`{t1['target_fund']}`** {t1['target_name']} (估值 **{t1['est_pct']:+.2f}%**)
 - **状态**: {t1['friction_status']}
 - **归因**: {t1['reason']}
 
-#### 🅱️ 轨道 B (50% 资金 · 策略 3：近3日 `r3>4%` 屏蔽)
+#### 🅱️ 轨道 B (`{half_cap:,.0f} 元` · 50% 策略 3：近3日 `r3>4%` 屏蔽)
 - **指令**: {t3['action_title']}
 - **标的**: **`{t3['target_fund']}`** {t3['target_name']} (估值 **{t3['est_pct']:+.2f}%**)
 - **状态**: {t3['friction_status']}
 - **归因**: {t3['reason']}
 
 ---
-> 💡 *【21只精华池 · 双轨并行 · 空窗1天实证】5年总收益 +895.71% (年化 +58.40%) · 最大回撤 -24.60% · 夏普 1.89 · 卡玛 2.37 🛡️*
+> 💡 *【21只精华池 · 双轨并行 · 2万元实盘】5年总收益 +895.71% (年化 +58.40%) · 最大回撤 -24.60% · 夏普 1.89 · 卡玛 2.37 🛡️*
 """
         try:
             from feishu_push_helper import send_feishu_card
@@ -635,12 +638,12 @@ def main():
     decision = notifier.compute_barbell_apex_decision()
     t1, t3 = decision['track1'], decision['track3']
 
-    print(f"⏰ 巡检时间: {decision['check_time']}")
+    print(f"⏰ 巡检时间: {decision['check_time']} | 总资金: {TOTAL_CAPITAL:,.0f} 元 (每轨 {TOTAL_CAPITAL*0.5:,.0f} 元)")
     print(f"📊 宏观状态: {decision['state']} | {decision['gold_desc']}")
     print(f"🏆 全池榜首: {decision['best_tech']['code']} {decision['best_tech']['name']} ({decision['best_tech']['score']:+.2f})")
-    print(f"🅰️ 轨道A (50% 策略1): {t1['target_fund']} {t1['target_name']} | {t1['action_title']} | 估值 {t1['est_pct']:+.2f}%")
+    print(f"🅰️ 轨道A ({TOTAL_CAPITAL*0.5:,.0f}元 · 策略1): {t1['target_fund']} {t1['target_name']} | {t1['action_title']} | 估值 {t1['est_pct']:+.2f}%")
     print(f"   归因: {t1['reason']}")
-    print(f"🅱️ 轨道B (50% 策略3): {t3['target_fund']} {t3['target_name']} | {t3['action_title']} | 估值 {t3['est_pct']:+.2f}%")
+    print(f"🅱️ 轨道B ({TOTAL_CAPITAL*0.5:,.0f}元 · 策略3): {t3['target_fund']} {t3['target_name']} | {t3['action_title']} | 估值 {t3['est_pct']:+.2f}%")
     print(f"   归因: {t3['reason']}")
     print("=" * 100)
 
