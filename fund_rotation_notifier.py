@@ -139,7 +139,7 @@ class DualTrackFundNotifier:
             '015773': ('515880', '招商移动互联网产业股票C'),
             '005494': ('510300', '鑫元价值精选混合C'),
             '025489': ('588000', '中邮北证50成份指数增强C'),
-            '024417': ('562590', '华夏上证科创板半导体材料设备C'),
+            '024417': ('588170', '华夏上证科创板半导体材料设备C'),
             '017811': ('515880', '东方人工智能AI混合C'),
             '012769': ('159869', '华夏动漫游戏ETF联接C'),
             '005125': ('512890', '华宝红利低波C'),
@@ -149,7 +149,7 @@ class DualTrackFundNotifier:
         if code in proxy_map:
             etf_code, def_name = proxy_map[code]
             try:
-                market = 'sh' if etf_code.startswith(('51', '58', '60', '000', '50')) else 'sz'
+                market = 'sh' if etf_code.startswith(('51', '56', '58', '60', '000', '50')) else 'sz'
                 q_resp = self.session.get(f"http://qt.gtimg.cn/q={market}{etf_code}", timeout=4)
                 if q_resp.status_code == 200 and '="' in q_resp.text:
                     parts = q_resp.text.split('="')[1].split('~')
