@@ -521,13 +521,13 @@ class DualTrackFundNotifier:
 ---
 #### 🅰️ 轨道 A (`{half_cap:,.0f} 元` · 50% 策略 1：`r20>20%` 或 `Bias20>12%` 屏蔽)
 - **指令**: {t1['action_title']}
-- **标的**: **`{t1['target_fund']}`** {t1['target_name']} (估值 **{t1['est_pct']:+.2f}%**)
+- **标的**: <font color='red'>**{t1['target_fund']} {t1['target_name']}**</font> (估值 **{t1['est_pct']:+.2f}%**)
 - **状态**: {t1['friction_status']}
 - **归因**: {t1['reason']}
 
 #### 🅱️ 轨道 B (`{half_cap:,.0f} 元` · 50% 策略 3：近3日 `r3>4%` 屏蔽)
 - **指令**: {t3['action_title']}
-- **标的**: **`{t3['target_fund']}`** {t3['target_name']} (估值 **{t3['est_pct']:+.2f}%**)
+- **标的**: <font color='red'>**{t3['target_fund']} {t3['target_name']}**</font> (估值 **{t3['est_pct']:+.2f}%**)
 - **状态**: {t3['friction_status']}
 - **归因**: {t3['reason']}
 
