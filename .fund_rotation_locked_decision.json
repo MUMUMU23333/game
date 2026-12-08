@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
-  "lock_time": "2026-12-08 16:34:53",
+  "lock_time": "2026-12-08 16:39:52",
   "decision": {
-    "check_time": "2026-12-08 16:34:53",
+    "check_time": "2026-12-08 16:39:52",
     "state": "🚀 大宗黄金多头主升 (榜首 [鑫元价值精选混合C])",
     "gold_desc": "🔥 黄金进入主升通道 (站稳20MA, 5日 +5.16%)",
     "best_tech": {
@@ -12,7 +12,7 @@
     },
     "track1": {
       "track_key": "track1",
-      "label": "轨道A · 策略1 (50%资金 · r20>20%或Bias20>12%屏蔽)",
+      "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
       "action_title": "🔒【30天降频锁生效 · 持仓第4天】",
       "friction_status": "🔒 7天免赎硬锁保护 (4/7天) · 严禁<7天 1.5% 罚金卖出",
@@ -26,17 +26,17 @@
     },
     "track3": {
       "track_key": "track3",
-      "label": "轨道B · 策略3 (50%资金 · 近3日r3>4%屏蔽)",
-      "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第4天】",
-      "friction_status": "🔒 7天免赎硬锁保护 (4/7天) · 严禁<7天 1.5% 罚金卖出",
-      "holding_days": 4,
-      "target_fund": "024417",
-      "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": 0.0,
-      "est_nav": 0.0,
+      "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
+      "action_type": "HOLD",
+      "action_title": "🟢【坚定持仓 · 零摩擦持有】",
+      "friction_status": "🔒 7天免赎硬锁保护 (0/7天) · 严禁<7天 1.5% 罚金卖出",
+      "holding_days": 0,
+      "target_fund": "005494",
+      "target_name": "鑫元价值精选混合C",
+      "est_pct": 0.62,
+      "est_nav": 1.4046,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "挑战者 [鑫元价值精选混合C] 虽暂居榜首 (+7.89分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "当前持仓 [鑫元价值精选混合C] 趋势健康 (得分 +7.89)，继续持有。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",

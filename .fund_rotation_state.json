@@ -5,20 +5,20 @@
   "entry_date": "2026-12-04",
   "tracks": {
     "track1": {
-      "label": "轨道A · 策略1 (50%资金 · r20>20%或Bias20>12%屏蔽)",
+      "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "holding_code": "024417",
       "holding_name": "华夏上证科创板半导体材料设备C",
       "entry_date": "2026-12-04",
-      "last_action": "ROTATE_FROM_025489_TO_024417",
-      "last_action_date": "2026-12-04 14:48:54"
+      "last_action": "HOLD_EXISTING_024417",
+      "last_action_date": "2026-12-08 16:40:00"
     },
     "track3": {
-      "label": "轨道B · 策略3 (50%资金 · 近3日r3>4%屏蔽)",
-      "holding_code": "024417",
-      "holding_name": "华夏上证科创板半导体材料设备C",
-      "entry_date": "2026-12-04",
-      "last_action": "ROTATE_FROM_025489_TO_024417",
-      "last_action_date": "2026-12-04 14:48:54"
+      "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
+      "holding_code": "005494",
+      "holding_name": "鑫元价值精选混合C",
+      "entry_date": "2026-12-08",
+      "last_action": "ROTATE_TO_005494_NEW_CASH",
+      "last_action_date": "2026-12-08 16:40:00"
     }
   }
 }
