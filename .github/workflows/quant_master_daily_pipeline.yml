@@ -94,19 +94,9 @@ jobs:
 
       # ----------------------------------------------------------------------
       # 阶段 3: 14:55 准点触发 五福 5.2 策略 (尾盘黄金决断)
+      # 注: 已迁移为下方独立并行 Job `run-wufu-5-2`，避免被阶段 2 的 18 分钟阻塞
+      #     拖过收盘后被 precision_scheduler 的 Exit 88 硬熔断（历史故障根因）
       # ----------------------------------------------------------------------
-      - name: ⏳ [阶段 3] 等待至 14:55:00 并执行 五福 5.2 动量策略
-        if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
-        env:
-          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
-          WUFU_5_2_FEISHU_WEBHOOK: ${{ secrets.WUFU_5_2_FEISHU_WEBHOOK }}
-          WUFU_5_2_FEISHU_SECRET: ${{ secrets.WUFU_5_2_FEISHU_SECRET }}
-        run: |
-          if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
-            python precision_scheduler.py --target 14:55
-          fi
-          cd quant_strategies/wufu_5_2
-          python wufu_5_2_local_bot.py --force
 
       # ----------------------------------------------------------------------
       # 阶段 4: 原子化同步所有策略持仓与状态缓存 (防 Git 冲突)
@@ -123,6 +113,104 @@ jobs:
           git commit -m "chore(quant): auto sync portfolio states [skip ci]" || echo "无持仓状态变更"
           git pull --rebase --autostash || true
           git push || echo "Git push skipped"
+
+  # ------------------------------------------------------------------------
+  # ⚔️ 独立并行 Job: 五福 5.2 策略 14:55 准点独享发射 (原串行阶段 3 迁移)
+  # 修复根因: 阶段 2 (71矛) 实测常耗时 18 分钟, 串行排队会把 14:55 拖到 15:05,
+  #          随后被 precision_scheduler 的盘后硬熔断 Exit 88 拦下, 推送彻底丢失。
+  # ------------------------------------------------------------------------
+  run-wufu-5-2:
+    runs-on: ubuntu-latest
+    env:
+      TZ: 'Asia/Shanghai'
+
+    steps:
+      - name: 检出量化策略仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11 运行环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: 安装量化核心计算与推送依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 🛑 A股交易日休市熔断检测
+        id: guard_wufu
+        run: |
+          python trade_day_guard.py --assert-trade-day
+
+      - name: ⏳ 等待至 14:55:00 并执行 五福 5.2 动量策略
+        if: "${{ (steps.guard_wufu.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          WUFU_5_2_FEISHU_WEBHOOK: ${{ secrets.WUFU_5_2_FEISHU_WEBHOOK }}
+          WUFU_5_2_FEISHU_SECRET: ${{ secrets.WUFU_5_2_FEISHU_SECRET }}
+        run: |
+          if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
+            python precision_scheduler.py --target 14:55
+          fi
+          cd quant_strategies/wufu_5_2
+          python wufu_5_2_local_bot.py --force
+
+      - name: 💾 持久化五福持仓状态
+        if: "${{ (steps.guard_wufu.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add quant_strategies/wufu_5_2/portfolio_state.json || true
+          git commit -m "chore(wufu): auto sync portfolio state [skip ci]" || echo "无五福状态变更"
+          git pull --rebase --autostash || true
+          git push || echo "Wufu git push skipped"
+
+      # ------------------------------------------------------------------------
+      # 🇨🇳 独立并行 Job: 国家队-双核银行尾盘预警 14:48 准点独享发射
+      # 注: 原 daily_strategy_alert.yml 的 cron 已移交本总线, 在此落地执行
+      # ------------------------------------------------------------------------
+  run-national-team:
+    runs-on: ubuntu-latest
+    env:
+      TZ: 'Asia/Shanghai'
+
+    steps:
+      - name: 检出量化策略仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11 运行环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: 安装量化核心计算与推送依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 🛑 A股交易日休市熔断检测
+        id: guard_nt
+        run: |
+          python trade_day_guard.py --assert-trade-day
+
+      - name: ⏳ 等待至 14:48:00 并执行 国家队-双核银行尾盘预警推送
+        if: "${{ (steps.guard_nt.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          NATIONAL_TEAM_FEISHU_WEBHOOK: ${{ secrets.NATIONAL_TEAM_FEISHU_WEBHOOK }}
+          NATIONAL_TEAM_FEISHU_SECRET: ${{ secrets.NATIONAL_TEAM_FEISHU_SECRET }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+        run: |
+          if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
+            python precision_scheduler.py --target 14:48
+          fi
+          python national_team_tracker/daily_dtb_monitor.py
 
   # ------------------------------------------------------------------------
   # 🌱 独立并行 Job: 双轨并行基金策略 14:48 准点独享发射 (零阻塞，绝不拖过 15:00)

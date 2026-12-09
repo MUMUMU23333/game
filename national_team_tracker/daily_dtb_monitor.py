@@ -37,6 +37,9 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
+# 飞书推送策略键（决定环境变量前缀 NATIONAL_TEAM_FEISHU_* 与本地配置键名）
+FEISHU_STRATEGY_KEY = 'national_team'
+
 # 默认企业微信 Webhook 地址
 DEFAULT_WECOM_WEBHOOK = os.environ.get(
     'WECOM_WEBHOOK',
@@ -267,11 +270,26 @@ class DualBankGlobalDTBApexMonitor:
         except Exception as e:
             print(f"[-] [企业微信] 推送异常: {e}")
 
+    def send_feishu_card(self, title: str, markdown_content: str) -> bool:
+        """复用根目录统一飞书推送助手（HMAC-SHA256 签名卡片），支持三级回退取凭据。"""
+        try:
+            from feishu_push_helper import send_feishu_card as _send
+        except Exception as e:
+            print(f"[-] [飞书] 无法导入 feishu_push_helper: {e}")
+            return False
+        try:
+            return bool(_send(FEISHU_STRATEGY_KEY, title, markdown_content, "国家队-双核银行"))
+        except Exception as e:
+            print(f"[-] [飞书] 推送异常: {e}")
+            return False
+
     def run_daily_monitor(self, webhook_url: str = DEFAULT_WECOM_WEBHOOK):
         result = self.analyze_market_signals()
         print("\n" + result['markdown'] + "\n")
         if webhook_url:
             self.send_wecom_webhook(result['markdown'], webhook_url)
+        # 飞书为主通道（与其余 6 条策略线保持一致）
+        self.send_feishu_card(result['title'], result['markdown'])
 
 
 if __name__ == '__main__':
