@@ -26,6 +26,7 @@ import hashlib
 import base64
 import requests
 import warnings
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
 import pandas as pd
 from datetime import datetime
@@ -399,15 +400,28 @@ class DualTrackFundNotifier:
                 gold_super_bull = True
                 gold_desc = f"🔥 黄金进入主升通道 (站稳20MA, 5日 {g_r5:+.2f}%)"
 
-        # 2. 扫描活跃候选池
+        # 2. 扫描活跃候选池 (多线程并发抓取，将20秒压至2秒内)
         tech_pool = [c for c, item in FULL_UNIVERSE.items() if item.get('sector') in ['TECH', 'ALPHA', 'CYCLICAL', 'GLOBAL_TECH', 'COMMODITY']]
         tech_candidates, candidates_map = [], {}
-        for fcode in tech_pool:
-            df_t = self.fetch_eastmoney_kline(fcode, count=60)
+
+        def _fetch_one(fcode: str):
+            worker = DualTrackFundNotifier(self.webhook_url)
+            df_t = worker.fetch_eastmoney_kline(fcode, count=60)
             if df_t.empty or len(df_t) < 6:
-                continue
+                return None
+            est_pct = worker.fetch_realtime_estimate(fcode).get('est_pct', 0.0)
+            return fcode, df_t, est_pct
+
+        fetched_items = []
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futs = [pool.submit(_fetch_one, fc) for fc in tech_pool]
+            for fut in as_completed(futs):
+                res = fut.result()
+                if res is not None:
+                    fetched_items.append(res)
+
+        for fcode, df_t, est_pct in fetched_items:
             navs_list = list(df_t['nav'].values)
-            est_pct = self.fetch_realtime_estimate(fcode).get('est_pct', 0.0)
             if str(df_t['date'].iloc[-1].date()) < today_str and abs(est_pct) > 0.0001:
                 navs_list.append(navs_list[-1] * (1.0 + est_pct / 100.0))
 
@@ -616,9 +630,9 @@ def main():
     force = any(arg in sys.argv for arg in ["--force", "-f"])
 
     now_dt = datetime.now()
-    is_in_window = (now_dt.hour == 14 and now_dt.minute >= 35) or (now_dt.hour == 15 and now_dt.minute <= 10)
+    is_in_window = (now_dt.hour == 14 and now_dt.minute >= 35) or (now_dt.hour == 15 and now_dt.minute <= 1)
     if not (force or dry_run or no_push) and not is_in_window:
-        print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 14:35~15:10 尾盘窗口！如需测试请加 --dry-run。")
+        print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 14:35~15:01 尾盘窗口！如需测试请加 --dry-run。")
         return
 
     if "--check-cloud" in sys.argv and check_and_wait_cloud_push():
