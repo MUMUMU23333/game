@@ -1,12 +1,13 @@
 name: 👑 纳指-双核银行全球策略 (稳健财富旗舰版) · 每日实盘监控与全渠道提醒
 
 on:
-  # ✅ 恢复定时：cd6c112 曾注释掉本 cron 并声称"定时移交 bus 总线"，
-  #    但总线从未真正调用 daily_dtb_monitor.py，导致 2026-09-01 起国家队预警彻底断更。
-  #    本工作流自包含且历史上 schedule 触发稳定（末次成功 2026-08-31），故原生恢复。
-  schedule:
-    - cron: '20 6 * * 1-5'    # UTC 06:20 = 北京 14:20 预热，对齐 14:45 尾盘决策
-    - cron: '50 12 * * 1-5'   # UTC 12:50 = 北京 20:50 预热，对齐 21:00 净值复盘
+  # ⛔ 本工作流（纳指-双核银行 DTB-Apex）已停用定时推送，仅保留手动触发。
+  #    - 总线 quant_master_daily_pipeline.yml 从未调用 daily_dtb_monitor.py，
+  #      "定时移交总线"这一说法并不成立，真实效果就是彻底不跑。
+  #    - 若将来要恢复，请显式加回下面的 cron，不要只写注释指望总线接手：
+  #        - cron: '20 6 * * 1-5'    # 北京 14:20
+  #        - cron: '50 12 * * 1-5'   # 北京 20:50
+  #    - 尾盘 ETF 放量异动预警走独立工作流 etf_tail_volume_alert.yml，与此无关。
   
   # 支持在 GitHub 网页上一键手动点击运行测试
   workflow_dispatch:
@@ -56,8 +57,5 @@ jobs:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
-          NATIONAL_TEAM_FEISHU_WEBHOOK: ${{ secrets.NATIONAL_TEAM_FEISHU_WEBHOOK }}
-          NATIONAL_TEAM_FEISHU_SECRET: ${{ secrets.NATIONAL_TEAM_FEISHU_SECRET }}
         run: |
           python national_team_tracker/daily_dtb_monitor.py

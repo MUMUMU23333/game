@@ -168,49 +168,12 @@ jobs:
           git pull --rebase --autostash || true
           git push || echo "Wufu git push skipped"
 
-      # ------------------------------------------------------------------------
-      # 🇨🇳 独立并行 Job: 国家队-双核银行尾盘预警 14:48 准点独享发射
-      # 注: 原 daily_strategy_alert.yml 的 cron 已移交本总线, 在此落地执行
-      # ------------------------------------------------------------------------
-  run-national-team:
-    runs-on: ubuntu-latest
-    env:
-      TZ: 'Asia/Shanghai'
-
-    steps:
-      - name: 检出量化策略仓库代码
-        uses: actions/checkout@v4
-
-      - name: 配置 Python 3.11 运行环境
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-          cache-dependency-path: 'requirements.txt'
-
-      - name: 安装量化核心计算与推送依赖
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: 🛑 A股交易日休市熔断检测
-        id: guard_nt
-        run: |
-          python trade_day_guard.py --assert-trade-day
-
-      - name: ⏳ 等待至 14:48:00 并执行 国家队-双核银行尾盘预警推送
-        if: "${{ (steps.guard_nt.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
-        env:
-          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
-          NATIONAL_TEAM_FEISHU_WEBHOOK: ${{ secrets.NATIONAL_TEAM_FEISHU_WEBHOOK }}
-          NATIONAL_TEAM_FEISHU_SECRET: ${{ secrets.NATIONAL_TEAM_FEISHU_SECRET }}
-          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
-        run: |
-          if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
-            python precision_scheduler.py --target 14:48
-          fi
-          python national_team_tracker/daily_dtb_monitor.py
+  # ------------------------------------------------------------------------
+  # ⛔ [已停用] 原「国家队-双核银行」14:48 尾盘推送 job。
+  #    该 job 名为"国家队"，实际跑的是 daily_dtb_monitor.py（纳指-双核银行 DTB-Apex 策略），
+  #    与「ETF 尾盘放量预警」是两条完全不同的链路，已按要求停用，不要再加回来。
+  #    尾盘 ETF 放量异动预警改由 .github/workflows/etf_tail_volume_alert.yml 独立承载。
+  # ------------------------------------------------------------------------
 
   # ------------------------------------------------------------------------
   # 🌱 独立并行 Job: 双轨并行基金策略 14:48 准点独享发射 (零阻塞，绝不拖过 15:00)

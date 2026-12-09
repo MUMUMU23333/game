@@ -1,0 +1,68 @@
+name: 📡 ETF 尾盘放量预警 · 宽基放量异动实时雷达
+
+on:
+  # 尾盘放量预警的两班：
+  #   06:20 UTC = 北京 14:20 预热，经 precision_scheduler 精准对齐 14:38 首扫
+  #   06:45 UTC = 北京 14:45 复扫，覆盖尾盘最后 15 分钟的突击放量
+  # 说明：本条与「纳指-双核银行 DTB-Apex」完全独立，互不替代。
+  schedule:
+    - cron: '20 6 * * 1-5'    # 北京 14:20 预热 → 14:38 首扫
+    - cron: '45 6 * * 1-5'    # 北京 14:45 → 尾盘复扫
+
+  workflow_dispatch:
+    inputs:
+      skip_wait:
+        description: '是否跳过准点对齐立即执行 (true/false)'
+        required: false
+        default: 'true'
+        type: boolean
+      dry_run:
+        description: '仅打印不推送 (true/false)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  etf-tail-volume-alert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出策略代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 环境 (3.11)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: 安装量化核心依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: ⏳ 毫秒级准点对齐 (北京 14:38 首扫 / 14:45 复扫)
+        if: "${{ github.event_name == 'schedule' || inputs.skip_wait == false }}"
+        run: |
+          python -c "
+          from precision_scheduler import wait_until_target_beijing_time, get_beijing_now
+          now = get_beijing_now()
+          if now.hour == 14 and now.minute >= 42:
+              wait_until_target_beijing_time(14, 45)
+          else:
+              wait_until_target_beijing_time(14, 38)
+          "
+
+      - name: 运行 ETF 尾盘放量雷达并推送飞书
+        env:
+          ETF_TAIL_VOLUME_FEISHU_WEBHOOK: ${{ secrets.ETF_TAIL_VOLUME_FEISHU_WEBHOOK }}
+          ETF_TAIL_VOLUME_FEISHU_SECRET: ${{ secrets.ETF_TAIL_VOLUME_FEISHU_SECRET }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python national_team_tracker/etf_tail_volume_notifier.py --dry-run
+          else
+            python national_team_tracker/etf_tail_volume_notifier.py
+          fi
