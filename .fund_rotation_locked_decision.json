@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-10",
-  "lock_time": "2026-12-10 14:48:01",
+  "date": "2026-12-11",
+  "lock_time": "2026-12-11 14:48:02",
   "decision": {
-    "check_time": "2026-12-10 14:48:01",
-    "state": "🚀 大宗黄金多头主升 (榜首 [华夏上证科创板半导体材料设备C])",
-    "gold_desc": "🔥 黄金进入主升通道 (站稳20MA, 5日 +3.79%)",
+    "check_time": "2026-12-11 14:48:02",
+    "state": "🚀 月度全资产轮动 (榜首 [华夏上证科创板半导体材料设备C])",
+    "gold_desc": "黄金处于常态",
     "best_tech": {
       "code": "024417",
       "name": "华夏上证科创板半导体材料设备C",
-      "score": 12.06
+      "score": 11.68
     },
     "track1": {
       "track_key": "track1",
       "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD",
       "action_title": "🟢【坚定持仓 · 零摩擦持有】",
-      "friction_status": "🔒 7天免赎硬锁保护 (6/7天) · 严禁<7天 1.5% 罚金卖出",
-      "holding_days": 6,
+      "friction_status": "🔒 30天降频锁仓中 (7/30天) · 已满7天免赎",
+      "holding_days": 7,
       "target_fund": "024417",
       "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": 3.2,
-      "est_nav": 2.0326,
+      "est_pct": -2.17,
+      "est_nav": 1.9735,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "当前持仓 [华夏上证科创板半导体材料设备C] 趋势健康 (得分 +12.06)，继续持有。"
+      "reason": "当前持仓 [华夏上证科创板半导体材料设备C] 趋势健康 (得分 +11.68)，继续持有。"
     },
     "track3": {
       "track_key": "track3",
       "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第2天】",
-      "friction_status": "🔒 7天免赎硬锁保护 (2/7天) · 严禁<7天 1.5% 罚金卖出",
-      "holding_days": 2,
+      "action_title": "🔒【30天降频锁生效 · 持仓第3天】",
+      "friction_status": "🔒 7天免赎硬锁保护 (3/7天) · 严禁<7天 1.5% 罚金卖出",
+      "holding_days": 3,
       "target_fund": "005494",
       "target_name": "鑫元价值精选混合C",
-      "est_pct": 0.71,
-      "est_nav": 1.3901,
+      "est_pct": -0.56,
+      "est_nav": 1.411,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "挑战者 [华夏上证科创板半导体材料设备C] 虽暂居榜首 (+12.06分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [华夏上证科创板半导体材料设备C] 虽暂居榜首 (+11.68分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",
-    "est_pct": 3.2,
+    "est_pct": -2.17,
     "us_premarket": {
       "avg_pct": 0.0,
       "detail": ""
