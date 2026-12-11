@@ -1,10 +1,10 @@
 {
-  "current_holding": "520830.XSHG",
-  "entry_price": 0.833,
-  "holding_shares": 160551400,
-  "cash": 2036674.6000000238,
-  "entry_date": "2026-12-10",
-  "is_a_share_weak": true,
+  "current_holding": "159985.XSHE",
+  "entry_price": 2.254,
+  "holding_shares": 58983400,
+  "cash": 2024650.2000000179,
+  "entry_date": "2026-12-11",
+  "is_a_share_weak": false,
   "weak_start_date": null,
   "weak_days_count": 0
 }
