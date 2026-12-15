@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-14",
-  "lock_time": "2026-12-14 14:48:03",
+  "date": "2026-12-15",
+  "lock_time": "2026-12-15 14:48:01",
   "decision": {
-    "check_time": "2026-12-14 14:48:03",
-    "state": "🚀 月度全资产轮动 (榜首 [东方人工智能AI混合C])",
+    "check_time": "2026-12-15 14:48:01",
+    "state": "🚀 月度全资产轮动 (榜首 [鑫元价值精选混合C])",
     "gold_desc": "黄金处于常态",
     "best_tech": {
-      "code": "017811",
-      "name": "东方人工智能AI混合C",
-      "score": 7.36
+      "code": "005494",
+      "name": "鑫元价值精选混合C",
+      "score": 7.54
     },
     "track1": {
       "track_key": "track1",
       "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第10天】",
-      "friction_status": "🔒 30天降频锁仓中 (10/30天) · 已满7天免赎",
-      "holding_days": 10,
+      "action_title": "🔒【30天降频锁生效 · 持仓第11天】",
+      "friction_status": "🔒 30天降频锁仓中 (11/30天) · 已满7天免赎",
+      "holding_days": 11,
       "target_fund": "024417",
       "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": -1.48,
-      "est_nav": 1.9215,
+      "est_pct": 2.26,
+      "est_nav": 1.9677,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "挑战者 [东方人工智能AI混合C] 虽暂居榜首 (+7.36分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [鑫元价值精选混合C] 虽暂居榜首 (+7.54分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "track3": {
       "track_key": "track3",
       "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
-      "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第6天】",
-      "friction_status": "🔒 7天免赎硬锁保护 (6/7天) · 严禁<7天 1.5% 罚金卖出",
-      "holding_days": 6,
+      "action_type": "HOLD",
+      "action_title": "🟢【坚定持仓 · 零摩擦持有】",
+      "friction_status": "🔒 30天降频锁仓中 (7/30天) · 已满7天免赎",
+      "holding_days": 7,
       "target_fund": "005494",
       "target_name": "鑫元价值精选混合C",
-      "est_pct": 0.07,
-      "est_nav": 1.4206,
+      "est_pct": 0.0,
+      "est_nav": 1.4312,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "挑战者 [东方人工智能AI混合C] 虽暂居榜首 (+7.36分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "当前持仓 [鑫元价值精选混合C] 趋势健康 (得分 +7.54)，继续持有。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",
-    "est_pct": -1.48,
+    "est_pct": 2.26,
     "us_premarket": {
       "avg_pct": 0.0,
       "detail": ""
