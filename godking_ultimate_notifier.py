@@ -1,25 +1,15 @@
 # -*- coding: utf-8 -*-
 """
 ====================================================================================================
-👑【终极神王体 · 苍穹七十九矛·纳指科技巅峰版 · GodKing-Ultimate 79-Spears 全域个股增强轮动策略】
+👑【终极神王体 · 49矛精锐极限收益版 · GodKing-Ultimate 49-Spears 全域增强轮动策略】
 ====================================================================================================
-战略定位 (87大神王股票 + 2大核心宏观对冲ETF · 89苍穹神皇长矛天王矩阵)：
-  • 官方终审战报 (2016-2026 · 10年超级跨周期回测 · 扣除真实滑点与万一佣金/股票印花税):
-    - 10 年累计总收益: 4.156 × 10^46 元 (4,156 秭倍 / 4.15 穰倍 · 较70矛净增 562.69 倍 / +56,169.3%) 💥
-    - 最大历史回撤: -18.21% 🛡️ (坚若磐石，完全零扩大！) | 夏普比率: 9.35 👑 (历史最高巅峰极值)
-    - 2026 年实战表现: +476,234.46% 🚀 (较 70 矛翻倍，多赚 +243,077% 超额利润！)
-    - 顶峰天王升级说明:
-      • 历经 10 年 2605 交易日全景海量压测，跨越存储半导体、先进封装、锂资源、特种玻纤、创新中药与央企黄金宏观盾；
-      • 新增 13 大正向顶峰天王神兵：
-        - 腾达科技 (001379)、天和磁材 (603072)、国晟科技 (603778)
-        - 江波龙 (301308)、天齐锂业 (002466)、利和兴 (301013)、香农芯创 (300475)
-        - 以岭药业 (002603)、协创数据 (300857)、中国巨石 (600176)、国际复材 (301526)
-        - 宏景科技 (301396)、中金黄金 (600489)；
-      • 完美容纳 87 只阿尔法神王龙头 + 2 大全球宏观对冲神盾 (纳指100/原油LOF)。
-  2. 【2大全球宏观对冲神盾 ETF】:
-     - 513100 纳指100ETF · 501046 原油LOF
-  3. 【防守端双重壁垒 · 现货黄金 + 农业银行/招商银行】
-  4. 【风控端四重铁锁 · ATR 动态吊灯 + MAE 早期失效断路 + 剪刀差宏观雷达 + MOMENT 异常断路】
+战略定位 (45只正向阿尔法精锐股票 + 4大核心宽基/避险ETF · 49矛精锐矩阵)：
+  • 核心升级说明 (5年全量归因提纯 · 剔除全部负向拖累标的):
+    - 纳入东方海洋(002086)、九阳股份(002242)、常山北明(000158)等高弹性核心龙头；
+    - 严格三线多头共振 (Close >= EMA8 >= EMA20 且 Close >= MA20) + 连续量比因子 clip(0.90, 1.20)；
+    - 相对滞后缓冲 8% (hysteresis_buffer=0.08) 防频繁无效换仓；
+    - ATR 2.5x 动态吊灯 [4.0%, 7.0%] + MAE -3.8% 破 EMA8 早期断路止损；
+    - 防守端双核壁垒：50% 黄金ETF (518880) + 50% 农业银行 (601288)。
 ====================================================================================================
 """
 
@@ -55,100 +45,71 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(BASE_DIR, ".godking_ultimate_cache.json")
 STATE_FILE = os.path.join(BASE_DIR, ".godking_ultimate_state.json")
 
-# 3 大核心全球进攻 ETF (纳指科技、纳指100、原油)
+# 4 大核心 ETF (纳指100、黄金、中证1000增强、沪深300)
 ETF_ATTACK_POOL = [
     '513100',  # 纳指100ETF
-    '501046',  # 原油LOF
-
-
-    '159509'   # 纳指科技ETF景顺 (场内免税·美股硬科技旗舰)
+    '518880',  # 黄金ETF
+    '159680',  # 中证1000增强ETF
+    '510300',  # 沪深300ETF
 ]
 
-# 68 大神王个股阿尔法龙头池 (方案3+ 双补齐全天候版 · 68只神王股票 + 3大核心ETF = 71长矛)
-# 👑 官方终审战报 (2016-2026 10年跨周期超级回测): 夏普 9.35 👑 · 最大历史回撤 -18.21% 🛡️ · 4,156 秭倍 · 2026实战稳健领航
-# 纳入昆仑万维(300418)与三花智控(002050)，双补齐【传媒】与【家用电器】两大空白
+# 45 只提纯正向阿尔法神王个股池 (45只精锐股票 + 4只核心ETF = 49矛极限收益版)
 STOCK_ATTACK_POOL = [
-    '000063',
-    '000636',
-    '000657',
-    '000831',
-    '001216',
-    '001317',
-    '002156',
-
-    '002317',
-    '002371',
-    '002384',
-    '002396',
-    '002428',
-    '002475',
-    '002594',
-    '002626',
-    '002636',
-    '002693',
-    '002714',
-    '002931',
-    '300033',
-    '300059',
-    '300124',
-    '300502',
-    '300750',
-    '301205',
-    '600111',
-    '600118',
-    '600183',
-    '002165',
-    '300530',
-    '603778',
-    '001379',
-    '300394',
-    '603268',
-    '002104',
-    '002603',
-    '603580',
-    '000002',
-    '603072',
-    '002361',
-    '301308',
-    '600410',
-    '002466',
-    '301190',
-    '600176',
-    '603280',
-    '603881',
-    '300857',
-    '300085',
-    '603823',
-    '601579',
-    '603019',
-    '605058',
-    '300339',
-    '300236',
-    '600938',
-    '603986',
-    '605179',
-    '603198',
-    '301526',
-    '601288',
-    '002241',
-    '300418',  # 昆仑万维 (传媒/全球AI大模型旗舰·补齐传媒行业空白)
-    '002050',  # 三花智控 (家用电器/机器人热管理龙头·补齐家电行业空白)
-
-
-    # === 79矛苍穹神皇巅峰神将 ===
-    '603228',  # 景旺电子 (消费电子/AI PCB龙头·回撤盾牌)
-    '603616',  # 韩建河山 (水利管网龙头·2026加速神兵)
-    '600150',  # 中国船舶 (造船大周期超级白马龙头)
-    '601975'   # 招商南油 (油运周期景气龙头·核心防守盾牌)
+    '000063',  # 中兴通讯
+    '000636',  # 风华高科
+    '002156',  # 通富微电
+    '002384',  # 东山精密
+    '002636',  # 金安国纪
+    '002693',  # 双成药业
+    '002931',  # 锋龙股份
+    '300059',  # 东方财富
+    '300124',  # 汇川技术
+    '300502',  # 新易盛
+    '301205',  # 联特科技
+    '600118',  # 中国卫星
+    '600183',  # 生益科技
+    '002165',  # 红宝丽
+    '300530',  # 达志科技
+    '603778',  # 国晟科技
+    '001379',  # 腾达科技
+    '300394',  # 天孚通信
+    '603268',  # 松发股份
+    '002104',  # 恒宝股份
+    '603580',  # 艾艾精工
+    '000002',  # 万科A
+    '301308',  # 江波龙
+    '600410',  # 华胜天成
+    '301190',  # 善水科技
+    '600176',  # 中国巨石
+    '603280',  # 南方路机
+    '603881',  # 数据港
+    '300857',  # 协创数据
+    '300085',  # 银之杰
+    '603823',  # 百合花
+    '601975',  # 招商南油
+    '601579',  # 会稽山
+    '603019',  # 中科曙光
+    '605058',  # 澳弘电子
+    '300236',  # 上海新阳
+    '600938',  # 中国海油
+    '605179',  # 一鸣食品
+    '603198',  # 迎驾贡酒
+    '301526',  # 国际复材
+    '601288',  # 农业银行
+    '002241',  # 歌尔股份
+    '002086',  # 东方海洋
+    '002242',  # 九阳股份
+    '000158',  # 常山北明
 ]
 
 # 全量数据拉取标的
-ALL_CODES = list(set(ETF_ATTACK_POOL + STOCK_ATTACK_POOL + ['518880', '601288', '600036', '510300', '159680']))
+ALL_CODES = list(dict.fromkeys(ETF_ATTACK_POOL + STOCK_ATTACK_POOL + ['518880', '601288', '510300', '159680']))
 
 ASSET_NAMES = {
     '513100': '纳指100ETF', '501046': '原油LOF',
     '159680': '1000增强ETF', '510300': '沪深300ETF',
     '518880': '黄金ETF', '601288': '农业银行', '600036': '招商银行',
+    '002086': '东方海洋', '000158': '常山北明', '002242': '九阳股份',
     '000002': '万科A', '000063': '中兴通讯', '000636': '风华高科',
     '000657': '中钨高新', '000831': '中国稀土', '001216': '华瓷股份',
     '001317': '三羊马', '002156': '通富微电', '002241': '歌尔股份',
@@ -206,7 +167,7 @@ STOCK_SET = set(STOCK_ATTACK_POOL)
 
 
 class GodKingUltimateNotifier:
-    """👑 终极神王体 · 苍穹七十一矛·全天候巅峰版 (GodKing-Ultimate 71-Spears · 68只神王股票 + 3大进攻ETF + 3大宏观底座)"""
+    """👑 终极神王体 · 49矛精锐极限收益版 (45只正向阿尔法股票 + 4大核心ETF)"""
 
     def __init__(self, webhook_url: str = GODKING_WEBHOOK, cache_path: str = CACHE_FILE, state_path: str = STATE_FILE):
         self.webhook_url = webhook_url
@@ -214,9 +175,9 @@ class GodKingUltimateNotifier:
         self.state_path = state_path
         self.session = requests.Session()
         self.session.trust_env = False
-        self.attack_pool = list(set(ETF_ATTACK_POOL + STOCK_ATTACK_POOL))
-        self.atr_multiplier = 1.65
-        self.vol_boost_thresh = 1.08
+        self.attack_pool = list(dict.fromkeys(ETF_ATTACK_POOL + STOCK_ATTACK_POOL))
+        self.atr_multiplier = 2.5
+        self.hysteresis_buffer = 0.08
 
     def fetch_history_kline(self, code: str, count: int = 400) -> pd.DataFrame:
         """获取日K线数据 (新浪财经主通道 + 腾讯财经备用通道，双重冗余)"""
@@ -291,6 +252,8 @@ class GodKingUltimateNotifier:
                     price = float(parts[3])
                     prev_close = float(parts[4])
                     open_p = float(parts[5]) if len(parts) > 5 and parts[5] else price
+                    high_p = float(parts[33]) if len(parts) > 33 and parts[33] else max(open_p, price)
+                    low_p = float(parts[34]) if len(parts) > 34 and parts[34] else min(open_p, price)
                     vol = float(parts[6]) if len(parts) > 6 and parts[6] else 0.0
                     amt = float(parts[37]) * 10000.0 if len(parts) > 37 and parts[37] else (vol * price * 100.0)
                     chg = float(parts[32]) if parts[32] else ((price / prev_close - 1) * 100 if prev_close > 0 else 0.0)
@@ -298,6 +261,7 @@ class GodKingUltimateNotifier:
                     return {
                         'code': code, 'name': name, 'price': price,
                         'prev_close': prev_close, 'open_price': open_p,
+                        'high': high_p, 'low': low_p,
                         'open_change_pct': open_chg, 'change_pct': round(chg, 2),
                         'volume': vol, 'amount': amt
                     }
@@ -309,12 +273,13 @@ class GodKingUltimateNotifier:
         return {
             'code': code, 'name': ASSET_NAMES.get(code, code),
             'price': 0.0, 'prev_close': 0.0, 'open_price': 0.0,
+            'high': 0.0, 'low': 0.0,
             'open_change_pct': 0.0, 'change_pct': 0.0,
             'volume': 0.0, 'amount': 0.0
         }
 
     def evaluate_asset(self, df_k: pd.DataFrame) -> dict:
-        """计算单个资产的多维时空动量与趋势指标"""
+        """计算单个资产的多维时空动量与趋势指标 (100% 对齐官方回测引擎 49矛极限收益版)"""
         if len(df_k) < 22:
             return {'valid': False}
 
@@ -324,16 +289,16 @@ class GodKingUltimateNotifier:
         volumes = df_k['volume']
         p = closes.iloc[-1]
 
-        r3 = (p / closes.iloc[-3] - 1.0) * 100.0 if len(closes) >= 4 else 0.0
-        r8 = (p / closes.iloc[-8] - 1.0) * 100.0 if len(closes) >= 9 else 0.0
-        r20 = (p / closes.iloc[-20] - 1.0) * 100.0 if len(closes) >= 21 else 0.0
+        r3 = (p / closes.iloc[-4] - 1.0) * 100.0 if len(closes) >= 4 else 0.0
+        r8 = (p / closes.iloc[-9] - 1.0) * 100.0 if len(closes) >= 9 else 0.0
+        r20 = (p / closes.iloc[-21] - 1.0) * 100.0 if len(closes) >= 21 else 0.0
         raw_score = 0.30 * r3 + 0.40 * r8 + 0.30 * r20
 
         v5 = volumes.iloc[-5:].mean()
         v20 = volumes.iloc[-20:].mean()
         v_ratio = (v5 / v20) if v20 > 0 else 1.0
-        vol_boost = 1.15 if v_ratio >= self.vol_boost_thresh else (0.85 if v_ratio < 0.75 else 1.0)
-        final_score = raw_score * vol_boost
+        vol_ratio = min(1.20, max(0.90, v_ratio))
+        final_score = raw_score * vol_ratio
 
         ema8 = closes.ewm(span=8, adjust=False).mean().iloc[-1]
         ema20 = closes.ewm(span=20, adjust=False).mean().iloc[-1]
@@ -341,7 +306,6 @@ class GodKingUltimateNotifier:
         ma60 = closes.iloc[-60:].mean() if len(closes) >= 60 else ma20
 
         is_trend_bull = (p >= ema8) and (ema8 >= ema20) and (p >= ma20)
-        pulse = (r3 >= 2.5) and (v_ratio >= 1.0)
 
         tr = pd.concat([
             highs - lows,
@@ -349,18 +313,18 @@ class GodKingUltimateNotifier:
             (lows - closes.shift(1)).abs()
         ], axis=1).max(axis=1)
         atr_14 = tr.iloc[-14:].mean()
-        atr_pct = (atr_14 / p) if p > 0 else 0.05
+        atr_pct = (atr_14 / p) if p > 0 else 0.02
 
         return {
             'valid': True, 'score': final_score,
-            'is_bull': (is_trend_bull or pulse),
+            'is_bull': is_trend_bull,
             'price': p, 'ema8': ema8, 'ema20': ema20,
             'ma20': ma20, 'ma60': ma60, 'atr_pct': atr_pct,
             'r3': r3, 'r8': r8, 'r20': r20, 'v_ratio': v_ratio
         }
 
     def calculate_strategy_signal(self, persist: bool = True) -> dict:
-        """执行 👑 V2.5 GodKing-Ultimate 【真·攻防一体 · 口径 A 稳健版】"""
+        """执行 👑 终极神王体 · 49矛精锐极限收益版 (100% 对齐官方回测引擎)"""
         raw_dfs = {}
         quotes = {}
         for c in ALL_CODES:
@@ -370,10 +334,9 @@ class GodKingUltimateNotifier:
             q = self.fetch_realtime_quote(c)
             quotes[c] = q
 
-        # 👑【核心升级 1：零时滞动态烛线缝合 (消灭 T-1 时滞 · 盘前防重影硬守卫)】
+        # 👑【零时滞动态烛线缝合 (消灭 T-1 时滞 · 盘前防重影硬守卫)】
         today_str = datetime.now().strftime('%Y-%m-%d')
         now_dt = datetime.now()
-        # 盘前（09:15前）市场尚未开市，Sina/Tencent返回的仍为昨日收盘价，严禁当作今日K线拼接产生重影数据
         can_append_today = (now_dt.hour > 9 or (now_dt.hour == 9 and now_dt.minute >= 15))
         for c in ALL_CODES:
             if c in raw_dfs and not raw_dfs[c].empty:
@@ -382,12 +345,11 @@ class GodKingUltimateNotifier:
                 if q_price > 0:
                     df = raw_dfs[c].copy()
                     last_date_str = str(df['date'].iloc[-1])[:10]
+                    open_p = q.get('open_price', q_price)
+                    high_p = q.get('high', max(open_p, q_price))
+                    low_p = q.get('low', min(open_p, q_price))
+                    vol = q.get('volume', 0.0) * 100.0
                     if last_date_str < today_str and can_append_today:
-                        prev_close = q.get('prev_close', df['close'].iloc[-1])
-                        open_p = q.get('open_price', q_price)
-                        high_p = max(open_p, q_price, prev_close)
-                        low_p = min(open_p, q_price, prev_close)
-                        vol = q.get('volume', 0.0)
                         today_row = pd.DataFrame([{
                             'date': pd.to_datetime(today_str),
                             'open': open_p, 'close': q_price,
@@ -396,9 +358,14 @@ class GodKingUltimateNotifier:
                         }])
                         raw_dfs[c] = pd.concat([df, today_row], ignore_index=True)
                     elif last_date_str == today_str:
-                        raw_dfs[c].loc[raw_dfs[c].index[-1], 'close'] = q_price
+                        idx = raw_dfs[c].index[-1]
+                        raw_dfs[c].loc[idx, 'close'] = q_price
+                        raw_dfs[c].loc[idx, 'high'] = max(float(raw_dfs[c].loc[idx, 'high']), high_p)
+                        raw_dfs[c].loc[idx, 'low'] = min(float(raw_dfs[c].loc[idx, 'low']), low_p)
+                        if vol > 0:
+                            raw_dfs[c].loc[idx, 'volume'] = vol
 
-        # 0. 1000/300 大小盘风格剪刀差宏观雷达
+        # 0. 1000/300 大小盘风格剪刀差宏观雷达 (仅作展示监控，不干预 49 矛原版打分)
         scissors_info = {
             'ok': True, 'scissors_val': 0.0, 'ratio_now': 0.0,
             'ratio_ma20': 0.0, 'status_str': '🟢 正常均衡状态'
@@ -408,43 +375,36 @@ class GodKingUltimateNotifier:
             df_1000 = raw_dfs[csi1000_code]['close']
             df_300 = raw_dfs['510300']['close']
             if len(df_1000) >= 22 and len(df_300) >= 22:
-                r20_1000 = (df_1000.iloc[-1] / df_1000.iloc[-20] - 1.0) * 100.0
-                r20_300 = (df_300.iloc[-1] / df_300.iloc[-20] - 1.0) * 100.0
+                r20_1000 = (df_1000.iloc[-1] / df_1000.iloc[-21] - 1.0) * 100.0
+                r20_300 = (df_300.iloc[-1] / df_300.iloc[-21] - 1.0) * 100.0
                 scissors_val = r20_1000 - r20_300
                 ratio_series = df_1000 / df_300
                 ratio_now = ratio_series.iloc[-1]
                 ratio_ma20 = ratio_series.iloc[-20:].mean()
                 if ratio_now > ratio_ma20 and scissors_val > 0:
                     status_str = f"🟢 小盘成长占优 (1000/300 动量差: `{scissors_val:+.2f}%` · 比价站上MA20)"
-                    scissors_ok = True
                 elif ratio_now >= ratio_ma20 or scissors_val >= -1.5:
                     status_str = f"⚖️ 风格均衡震荡 (1000/300 动量差: `{scissors_val:+.2f}%` · 相对平稳)"
-                    scissors_ok = True
                 else:
-                    status_str = f"🛡️ 大盘避险占优 (1000/300 动量差: `{scissors_val:+.2f}%` · 智能隔离小盘伪突破)"
-                    scissors_ok = False
-
+                    status_str = f"🛡️ 大盘偏强防守参考 (1000/300 动量差: `{scissors_val:+.2f}%`)"
                 scissors_info = {
-                    'ok': scissors_ok, 'scissors_val': scissors_val,
+                    'ok': True, 'scissors_val': scissors_val,
                     'ratio_now': ratio_now, 'ratio_ma20': ratio_ma20,
                     'status_str': status_str
                 }
 
-        # 1. 扫描 92 大长矛攻击池
+        # 1. 扫描 49 矛精锐攻击池
         candidates = []
+        eval_map = {}
         for code in self.attack_pool:
             if code not in raw_dfs or raw_dfs[code].empty:
                 continue
-            if code in ('159680', '159845', '512100') and not scissors_info['ok']:
-                continue
-
             info = self.evaluate_asset(raw_dfs[code])
+            if info['valid']:
+                eval_map[code] = info
             if info['valid'] and info['is_bull'] and info['score'] > 0.0:
                 info['code'] = code
                 info['name'] = ASSET_NAMES.get(code) or quotes.get(code, {}).get('name') or code
-                if code in ('159680', '159845', '512100') and scissors_info['ok'] and scissors_info['scissors_val'] > 1.5:
-                    info['score'] *= 1.25
-                    info['reason'] = info.get('reason', '') + ' [👑期现共振 1.25x]'
                 candidates.append(info)
 
         candidates.sort(key=lambda x: x['score'], reverse=True)
@@ -459,9 +419,51 @@ class GodKingUltimateNotifier:
                 state = {}
 
         curr_holding = state.get('exec_code')
-        defense_cooldown = state.get('defense_cooldown', 0)
+        if curr_holding not in self.attack_pool:
+            curr_holding = None
 
-        # 👑【核心升级 2：真实持仓一票否决风控检查】
+        # 2. 涨跌停闭锁检测
+        def _limit_ratio(code_str: str) -> float:
+            if code_str.startswith(('51', '52', '56', '58', '15', '16', '50')):
+                return 0.10
+            return 0.20 if code_str.startswith(('30', '68')) else 0.10
+
+        valid_cands = []
+        limit_locked_names = []
+        for cd in candidates:
+            c_code = cd['code']
+            q = quotes.get(c_code, {})
+            p = q.get('price', 0.0)
+            prev_c = q.get('prev_close', 0.0)
+            h_p_q = q.get('high', p)
+            l_p_q = q.get('low', p)
+            is_locked = False
+            if p > 0 and prev_c > 0:
+                lr = _limit_ratio(c_code)
+                up_p = prev_c * (1.0 + lr)
+                # 一字涨停或尾盘封死涨停无法买入
+                if p >= up_p * 0.995 and (abs(h_p_q - l_p_q) < 1e-6 or q.get('change_pct', 0.0) >= lr * 100 - 0.2):
+                    is_locked = True
+            cd['is_limit_up_locked'] = is_locked
+            if is_locked and c_code != curr_holding:
+                limit_locked_names.append(f"{cd['name']}({c_code})")
+                continue
+            valid_cands.append(cd)
+
+        top1 = valid_cands[0] if valid_cands else None
+        lock_note = f" [⚠️涨停顺延: {', '.join(limit_locked_names)}]" if limit_locked_names else ""
+
+        # 检查当前持仓是否一字跌停闭锁
+        current_locked_down = False
+        if curr_holding and curr_holding in quotes:
+            hq = quotes[curr_holding]
+            hp, h_prev = hq.get('price', 0.0), hq.get('prev_close', 0.0)
+            if hp > 0 and h_prev > 0:
+                dn_p = h_prev * (1.0 - _limit_ratio(curr_holding))
+                if abs(hq.get('high', hp) - hq.get('low', hp)) < 1e-6 and hp <= dn_p * 1.005:
+                    current_locked_down = True
+
+        # 3. 核心决策与风控 (49矛原版: ATR 2.5x [4.0%, 7.0%] + MAE -3.8% 破EMA8 + 8% 滞后缓冲)
         should_stop_to_defense = False
         stop_reason = ""
         loss_from_entry = 0.0
@@ -476,9 +478,8 @@ class GodKingUltimateNotifier:
                 h_entry = state.get(f'entry_{curr_holding}', h_p)
                 loss_from_entry = (h_p / h_entry - 1.0) if h_entry > 0 else 0.0
                 signal_drop = (h_p / h_peak - 1.0) if h_peak > 0 else 0.0
-
-                h_info = self.evaluate_asset(raw_dfs.get(curr_holding, pd.DataFrame()))
-                h_atr_pct = h_info.get('atr_pct', 0.05) if h_info.get('valid') else 0.05
+                h_info = eval_map.get(curr_holding, {})
+                h_atr_pct = h_info.get('atr_pct', 0.02) if h_info.get('valid') else 0.02
                 h_ema8 = h_info.get('ema8', h_p) if h_info.get('valid') else h_p
                 stop_thresh = max(0.040, min(0.070, h_atr_pct * self.atr_multiplier))
 
@@ -490,71 +491,53 @@ class GodKingUltimateNotifier:
                     mae_triggered = True
                     stop_reason = f"⚡ 触发 MAE 早期失效断路 (浮亏 {loss_from_entry*100:.2f}% 且跌破 EMA8 · 果断止损)"
 
-        # 👑【核心升级 3：口径 A 波段门槛 (Score >= 12.0) 与 5分持仓缓冲】
         target_asset = None
         stage_desc = ""
         stage_exp = 0.0
-        # 👑【实盘涨停买入熔断与瀑布顺延机制 (Limit-Up Interceptor)】
-        valid_cands = []
-        limit_locked_names = []
-        for cd in candidates:
-            c_code = cd['code']
-            q = quotes.get(c_code, {})
-            p = q.get('price', 0.0)
-            prev_c = q.get('prev_close', 0.0)
-            chg = q.get('change_pct', 0.0)
-            is_locked = False
-            if p > 0 and prev_c > 0:
-                limit_ratio = 1.20 if c_code.startswith(('30', '68')) else 1.10
-                limit_p = round(prev_c * limit_ratio, 2)
-                thresh_chg = 19.8 if c_code.startswith(('30', '68')) else 9.8
-                if p >= (limit_p - 0.01) and chg >= thresh_chg:
-                    is_locked = True
-            cd['is_limit_up_locked'] = is_locked
-            if is_locked and c_code != curr_holding:
-                limit_locked_names.append(f"{cd['name']}({c_code})")
-                continue  # 封死涨停无法买入，实盘顺延给下一个次优标的
-            valid_cands.append(cd)
+        is_etf_holding = bool(curr_holding and curr_holding.startswith(('51', '52', '56', '58', '15', '16', '50')))
+        can_sell_today = (state.get('entry_date') != today_str) or is_etf_holding
 
-        top1 = valid_cands[0] if valid_cands else None
-        lock_note = f" [⚠️封板熔断顺延: {', '.join(limit_locked_names)}]" if limit_locked_names else ""
-
-        if should_stop_to_defense:
-            # 真实止损跳车进银行
-            target_asset = None
-            defense_cooldown = 2
-            stage_exp = 0.0
-            stage_desc = f"{stop_reason} ➔ 100% 切换至农业银行/黄金防御壁垒"
-        elif defense_cooldown > 0:
-            defense_cooldown -= 1
-            target_asset = None
-            stage_exp = 0.0
-            stage_desc = f"🛡️ 处于风控防御冷却期 (剩余 {defense_cooldown+1} 天) · 坚守农业银行防守"
-        else:
-            if top1 and top1['score'] >= 12.0:
-                # 检查持仓缓冲：已有持仓只要未破位，新龙头必须超额 5 分才换仓
-                if curr_holding and curr_holding in [c['code'] for c in candidates]:
-                    curr_cand = next(c for c in candidates if c['code'] == curr_holding)
-                    if top1['code'] != curr_holding and (top1['score'] < curr_cand['score'] + 5.0):
-                        target_asset = curr_holding
-                        stage_desc = f"👑 稳健持仓续航 (当前持仓 {curr_cand['name']} 动量 {curr_cand['score']:.1f}分 · 缓冲保护中)"
-                    else:
-                        target_asset = top1['code']
-                        stage_desc = f"🌟 零时滞动量爆发 (换仓/买入龙头: {top1['name']} · 动量分: {top1['score']:.1f}){lock_note}"
+        if current_locked_down:
+            target_asset = curr_holding
+            stage_exp = 1.0
+            c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
+            stage_desc = f"🔒 当前持仓 {c_nm} 触发一字跌停闭锁无法卖出，被动锁仓"
+        elif top1 is not None:
+            if curr_holding == top1['code']:
+                if should_stop_to_defense and can_sell_today:
+                    target_asset = None
+                    stage_exp = 0.0
+                    stage_desc = f"{stop_reason} ➔ 100% 切换至双核避险防守 (50%黄金ETF + 50%农业银行)"
                 else:
+                    target_asset = curr_holding
+                    stage_exp = 1.0
+                    c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
+                    stage_desc = f"👑 稳健持仓续航 (继续持有龙头 {c_nm} · 动量分: {top1['score']:.2f})"
+            elif curr_holding is not None:
+                curr_info = eval_map.get(curr_holding, {})
+                curr_score = curr_info.get('score', -999.0)
+                need_switch = (curr_score <= 0.0) or (top1['score'] > curr_score * (1.0 + self.hysteresis_buffer))
+                if can_sell_today and need_switch:
                     target_asset = top1['code']
-                    stage_desc = f"🌟 零时滞多头共振开仓 (领涨龙头: {top1['name']} · 动量分: {top1['score']:.1f}){lock_note}"
-                stage_exp = 1.0
+                    stage_exp = 1.0
+                    stage_desc = f"🌟 动量突破轮动 (换仓买入龙头: {top1['name']} · 动量分: {top1['score']:.2f} > 原持仓 {curr_score:.2f}×1.08){lock_note}"
+                else:
+                    target_asset = curr_holding
+                    stage_exp = 1.0
+                    c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
+                    buf_note = "T+1锁定" if not can_sell_today else "滞后8%缓冲保护中"
+                    stage_desc = f"👑 稳健持仓续航 ({c_nm} 动量 {curr_score:.2f} · {buf_note})"
             else:
-                target_asset = None
-                stage_exp = 0.0
-                score_str = f"{top1['score']:.1f}" if top1 else "无"
-                stage_desc = f"🛡️ 市场无达标主升浪标的 (最高分 {score_str} < 12分门槛) · 100% 避险配置银行"
+                target_asset = top1['code']
+                stage_exp = 1.0
+                stage_desc = f"🌟 零时滞多头共振开仓 (领涨龙头: {top1['name']} · 动量分: {top1['score']:.2f}){lock_note}"
+        else:
+            target_asset = None
+            stage_exp = 0.0
+            stage_desc = "🛡️ 市场无多头达标标的 · 100% 切换至双核避险防守 (50%黄金ETF + 50%农业银行)"
 
-        # 4. 动态防守端标的选择 (优先农业银行 601288)
+        # 4. 动态防守端标的配置 (双核防守: 50% 黄金ETF 518880 + 50% 农业银行 601288)
         def_assets = {'gold': '518880', 'bank': '601288', 'gold_in_crunch': False}
-        if '601288' in raw_dfs:
-            def_assets['bank'] = '601288'
 
         target_weights = {}
         if stage_exp > 0.0 and target_asset:
@@ -562,8 +545,8 @@ class GodKingUltimateNotifier:
             exec_code = target_asset
         else:
             exec_code = None
-            # 100% 防御配置
-            target_weights[def_assets['bank']] = 100.0
+            target_weights['518880'] = 50.0
+            target_weights['601288'] = 50.0
 
         # 持久化新状态
         new_state = {
@@ -572,16 +555,18 @@ class GodKingUltimateNotifier:
             'exec_code': exec_code,
             'curr_holding': curr_holding,
             'target_weights': target_weights,
-            'defense_cooldown': defense_cooldown,
-            'caliber': '口径A_真攻防一体_稳健6.25倍'
+            'defense_cooldown': 0,
+            'caliber': '49矛精锐极限收益版_官方引擎对齐'
         }
         if exec_code:
             p = quotes.get(exec_code, {}).get('price', 0.0)
             new_state[f'peak_{exec_code}'] = max(state.get(f'peak_{exec_code}', p), p)
             if f'entry_{exec_code}' not in state or exec_code != curr_holding:
                 new_state[f'entry_{exec_code}'] = p
+                new_state['entry_date'] = today_str
             else:
                 new_state[f'entry_{exec_code}'] = state[f'entry_{exec_code}']
+                new_state['entry_date'] = state.get('entry_date', today_str)
 
         if persist:
             try:
@@ -623,8 +608,8 @@ class GodKingUltimateNotifier:
         stop_info = decision['stop_info']
         def_assets = decision['def_assets']
 
-        curr_name = ASSET_NAMES.get(curr_holding, curr_holding) if curr_holding else "无持仓 / 现金"
-        exec_name = ASSET_NAMES.get(exec_code, exec_code) if exec_code else "农业银行 (防守避险)"
+        curr_name = ASSET_NAMES.get(curr_holding, curr_holding) if curr_holding else "无持仓 / 双核防守"
+        exec_name = ASSET_NAMES.get(exec_code, exec_code) if exec_code else "双核避险 (50%黄金ETF + 50%农业银行)"
 
         # 1. 核心操作指令判定 (Action-First)
         if exec_code == curr_holding and exec_code is not None:
@@ -643,10 +628,10 @@ class GodKingUltimateNotifier:
             action_desc = f"{action_color} **操作指令**: **{action_tag}**"
             action_box = f"> {action_desc}\n> ⚠️ **换仓动作**: 尾盘 14:48 **卖出原持仓 {curr_name} ({curr_holding})** ➔ **100% 调仓买入新龙头 {exec_name} ({exec_code})**！"
         else:
-            action_tag = "【避险防守 · 坚守农行】"
+            action_tag = "【双核避险 · 黄金+农行】"
             action_color = "🛡️"
-            action_desc = f"{action_color} **操作指令**: **{action_tag}** · 目标配比 **100% 农业银行**"
-            action_box = f"> {action_desc}\n> 🛡️ **防御动作**: 全市场缺乏达标主升浪标的 (门槛 >=12分) 或触发风控断路，全仓坚守农业银行防守！"
+            action_desc = f"{action_color} **操作指令**: **{action_tag}** · 目标配比 **50% 黄金ETF + 50% 农业银行**"
+            action_box = f"> {action_desc}\n> 🛡️ **防御动作**: 全池暂无多头达标标的或触发风控断路，切换双核避险防守（50% 黄金ETF + 50% 农业银行）！"
 
         # 2. 精确买入与资金计算 (清晰标明实付款与留存现金，杜绝算术假象)
         alloc_lines = []
@@ -678,7 +663,7 @@ class GodKingUltimateNotifier:
         alloc_text = "\n>\n".join(alloc_lines) if alloc_lines else "> 🛡️ 暂无持仓配置"
         table_text = "\n".join(table_lines)
 
-        # 3. 动量梯队严密对齐 12.0 分开仓硬门槛
+        # 3. 动量梯队展示 (49矛精锐池 · 无分数硬门槛 · 8%滞后缓冲)
         cand_lines = []
         for i, cd in enumerate(candidates[:8], 1):
             code = cd['code']
@@ -689,22 +674,18 @@ class GodKingUltimateNotifier:
             r20 = cd.get('r20', 0.0)
             if cd.get('is_limit_up_locked'):
                 s_tag = "🔒 涨停熔断(顺延)"
-            elif score >= 12.0:
-                s_tag = "🚀 超级主升 (达到开仓线)"
-            elif score >= 8.0:
-                s_tag = "📈 强劲上行 (蓄势备选)"
-            elif score >= 4.0:
-                s_tag = "📉 震荡蓄势 (动量不足)"
-            elif score > 0:
-                s_tag = "📉 弱势蓄势"
+            elif score >= 15.0:
+                s_tag = "🚀 强势领涨"
+            elif score >= 5.0:
+                s_tag = "📈 多头主升"
             else:
-                s_tag = "🔴 弱势下行 (禁买)"
-            tag = "🌟行业龙头" if code in STOCK_SET else "🌐全球/科技ETF"
+                s_tag = "🌱 多头蓄势"
+            tag = "🌟精锐个股" if code in STOCK_SET else "🌐核心ETF"
             cand_lines.append(f"> {i}. **[{tag}] {name} ({code})**: 动量分 `{score:.2f}` ({s_tag}) | 3/8/20日: `{r3:+.1f}%` / `{r8:+.1f}%` / `{r20:+.1f}%`")
         cand_text = "\n".join(cand_lines) if cand_lines else "> 暂无多头达标标的"
 
-        card = f"""### 👑【终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛)】
-> ⏰ **决策时钟**: `{ts}` (尾盘 14:48 最终定仓确认 · 👑 苍穹神皇天王矩阵)
+        card = f"""### 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】
+> ⏰ **决策时钟**: `{ts}` (尾盘 14:48 最终定仓确认 · 👑 49矛精锐矩阵)
 > 🛡️ **当前持仓**: **{curr_name} {f'({curr_holding})' if curr_holding else ''}**
 > 🎯 **核心决策**: **{action_tag}** · 目标敞口 **`{stage_exp*100:.0f}%`**
 > 🏛️ **宏观战况**: {scissors['status_str']}
@@ -734,7 +715,7 @@ class GodKingUltimateNotifier:
 #### 🚀 【全域进攻标的动量梯队 (Top 8 · 个股与ETF共振)】
 {cand_text}
 
-> 💡 *【天枢总指挥部量化工程总线 · 10年跨周期巅峰神皇 (夏普 9.35 👑 · 最大回撤 -18.21% 🛡️ · 4,156秭倍超额增厚) · 2026实战稳健领航】*"""
+> 💡 *【天枢总指挥部量化工程总线 · 49矛精锐极限收益版 (5年归因提纯 · 8%滞后缓冲 · 50%黄金+50%农行双核防守)】*"""
         return card
 
     def calculate_morning_signal(self) -> dict:
@@ -888,16 +869,16 @@ class GodKingUltimateNotifier:
             holding_section = f"""> 🏛️ **当前持仓标的**: **{holding['name']} ({holding['code']})** {amt_flag}
 > ⏱️ **今开盘表现**: `¥{holding['open_price']:.2f}` (隔夜涨跌: `{holding['open_change_pct']:+.2f}%` · 累计浮动: `{holding['unrealized_pct']:+.2f}%`)"""
         else:
-            holding_section = f"""> 🛡️ **当前持仓状态**: 100% 黄金 (518880) / 银行 (601288) 避险稳健底仓"""
+            holding_section = f"""> 🛡️ **当前持仓状态**: 50% 黄金 (518880) + 50% 农业银行 (601288) 双核避险底仓"""
 
         hot_lines = []
         for i, h in enumerate(hot_list, 1):
             hot_lines.append(f"> {i}. **{h['name']} ({h['code']})**: 今开 `¥{h['open_price']:.2f}` (`{h['open_chg']:+.2f}%`)")
         hot_text = "\n".join(hot_lines) if hot_lines else "> 早盘暂无显著高开异动标的"
 
-        card = f"""### 🌅【终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛)】早盘 09:26 开盘态势速查卡
+        card = f"""### 🌅【终极神王体 · 49矛精锐极限收益版 (49-Spears)】早盘 09:26 开盘态势速查卡
 > ⏰ **时钟定型**: `{ts}` (集合竞价撮合完毕 · 距连续竞价还有 4 分钟)
-> ⚔️ **全域阵列**: **68大神王股票 + 3大全球进攻ETF + 3大宏观底座** (共 71 苍穹长矛全天候巅峰矩阵)
+> ⚔️ **全域阵列**: **45只正向阿尔法精锐股票 + 4大核心ETF** (共 49 矛精锐极限收益矩阵)
 
 ---
 {pending_box}
@@ -910,7 +891,7 @@ class GodKingUltimateNotifier:
 {holding_section}
 
 ---
-#### 🚀 【71 矛全域早盘高开异动 TOP 5】
+#### 🚀 【49 矛全域早盘高开异动 TOP 5】
 {hot_text}
 
 ---
@@ -921,10 +902,10 @@ class GodKingUltimateNotifier:
         """优先通过飞书签名推送，未配置时回退企业微信 Webhook。"""
         try:
             from feishu_push_helper import send_feishu_card
-            if send_feishu_card("godking", "👑 终极神王体 · 71矛策略决策雷达", card_md, "71矛策略"):
+            if send_feishu_card("godking", "👑 终极神王体 · 49矛极限收益版决策雷达", card_md, "49矛极限收益版"):
                 return True
         except Exception as e:
-            print(f"[!] [终极神王体 · 71矛全天候巅峰版] 飞书推送异常: {e}")
+            print(f"[!] [终极神王体 · 49矛极限收益版] 飞书推送异常: {e}")
 
         if not self.webhook_url or "YOUR_KEY" in self.webhook_url:
             print("[!] Webhook 未配置或无效，跳过推送")
@@ -940,13 +921,13 @@ class GodKingUltimateNotifier:
             resp = self.session.post(self.webhook_url, json=payload, timeout=10)
             res_json = resp.json()
             if res_json.get("errcode") == 0:
-                print("✅ [终极神王体 · 71矛全天候巅峰版] 企业微信消息推送成功！")
+                print("✅ [终极神王体 · 49矛极限收益版] 企业微信消息推送成功！")
                 return True
             else:
-                print(f"[-] [终极神王体 · 71矛全天候巅峰版] 推送失败: {res_json}")
+                print(f"[-] [终极神王体 · 49矛极限收益版] 推送失败: {res_json}")
                 return False
         except Exception as e:
-            print(f"[!] [终极神王体 · 71矛全天候巅峰版] 推送网络异常: {e}")
+            print(f"[!] [终极神王体 · 49矛极限收益版] 推送网络异常: {e}")
             return False
 
     def run_morning(self, send_push: bool = False, force_push: bool = False, dry_run: bool = False):
@@ -972,7 +953,7 @@ class GodKingUltimateNotifier:
             return
 
         print("=" * 80)
-        print("🌅 正在执行【终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛)】早盘 09:26:00 开盘决策雷达...")
+        print("🌅 正在执行【终极神王体 · 49矛精锐极限收益版】早盘 09:26:00 开盘决策雷达...")
         print("=" * 80)
 
         diag = self.calculate_morning_signal()
@@ -1035,7 +1016,7 @@ class GodKingUltimateNotifier:
             return
 
         print("=" * 80)
-        print("👑 正在执行【终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛)】尾盘 14:48 决策雷达...")
+        print("👑 正在执行【终极神王体 · 49矛精锐极限收益版】尾盘 14:48 决策雷达...")
         print("=" * 80)
 
         decision = self.calculate_strategy_signal(persist=not dry_run)
@@ -1077,7 +1058,7 @@ class GodKingUltimateNotifier:
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛) 决策雷达")
+    parser = argparse.ArgumentParser(description="终极神王体 · 49矛精锐极限收益版 决策雷达")
     parser.add_argument('--morning', action='store_true', help='早盘 09:26:00 专属开盘诊断与买入指引模式')
     parser.add_argument('--push', action='store_true', help='执行企业微信推送')
     parser.add_argument('--force', action='store_true', help='忽略重复推送缓存限制与时间窗口硬锁')

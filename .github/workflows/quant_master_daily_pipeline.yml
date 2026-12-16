@@ -88,7 +88,7 @@ jobs:
             python precision_scheduler.py --target 14:48
           fi
           python chinext_bank_strategy_notifier.py --push
-          # 👑【终极神王体 · 苍穹七十一矛·全天候巅峰版 (71矛)】14:48 尾盘黄金决断:
+          # 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】14:48 尾盘黄金决断:
           python godking_ultimate_notifier.py --push
           # 🚀【已拆分为下方独立并行 Job `run-fund-rotation` 于 14:48 准点独享发射，不再等待 71 矛阻塞】
 
