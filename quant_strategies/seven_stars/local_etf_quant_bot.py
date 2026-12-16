@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================================
-七星量化 ETF 动量轮动 —— 本地原版策略运行与企业微信自动通知机器人
+七星量化 ETF 动量轮动 —— v2.2 无豆粕工行防御版（本地/GitHub Actions 自动运行与通知）
 ================================================================================
-【100% 严格遵循原版策略逻辑与参数 + 实时持仓盈亏透视】
-- ETF池：黄金(518880)、豆粕(159985)、原油(501018)、白银(161226)、纳指(513100)、双创龙头(588330)、创成长(159967)、科创50(588940)
-- 防御ETF：511880.XSHG（银华日利货币ETF）
+【100% 严格遵循 v2.2 策略逻辑与参数 + 实时持仓盈亏透视】
+- ETF池（7只，已移除豆粕 159985、双创龙头 588330、科创50 588940）：
+  黄金(518880)、原油(501018)、白银(161226)、纳指(513100)、创成长(159967)、科创半导体(588170)、通信(515880)
+- 防御标的：601398.XSHG（工商银行）
 - lookback_days: 30 | stop_loss: 0.95 | loss_limit: 0.97 | 溢价率上限: 0.20
 - 每日 14:47~14:48 自动执行计算并向企业微信机器人推送包含【持仓价格、实时盈亏、动量天梯榜】的富文本卡片
 ================================================================================
@@ -49,10 +50,10 @@ CONFIG = {
     # 模拟账户初始本金
     "initial_capital": 50000.0,
     
-    # 原版策略参数（保持 100% 不变）
+    # v2.2 策略参数（7只ETF + 工商银行防御）
     "lookback_days": 30,
     "holdings_num": 1,
-    "defensive_etf": "511880.XSHG",   # 银华日利货币ETF
+    "defensive_etf": "601398.XSHG",   # 工商银行（防御标的）
     "min_money": 5000,
     "stop_loss": 0.95,
     "loss_limit": 0.97,
@@ -61,29 +62,31 @@ CONFIG = {
     "enable_premium_filter": True,
     "premium_threshold": 0.20,
     
-    # 原版 8 大 ETF 池
+    # v2.2 7 大 ETF 池（已移除豆粕、双创龙头、科创50富国）
     "etf_pool": [
         "518880.XSHG",  # 华安黄金ETF
-        "159985.XSHE",  # 华夏饲料豆粕期货ETF
         "501018.XSHG",  # 南方原油LOF
         "161226.XSHE",  # 国投白银LOF
         "513100.XSHG",  # 纳指ETF
-        "588330.XSHG",  # 双创龙头ETF
         "159967.XSHE",  # 创成长ETF（创业板动量成长）
-        "588940.XSHG"   # 科创50ETF富国
+        "588170.XSHG",  # 科创半导体ETF
+        "515880.XSHG",  # 通信ETF
     ],
     
-    # 标的中文名称映射
+    # 标的中文名称映射（保留历史过渡标的名称以便切换展示）
     "etf_names": {
         "518880.XSHG": "华安黄金ETF",
-        "159985.XSHE": "华夏豆粕ETF",
         "501018.XSHG": "南方原油LOF",
         "161226.XSHE": "国投白银LOF",
         "513100.XSHG": "华夏纳指ETF",
-        "588330.XSHG": "双创龙头ETF",
         "159967.XSHE": "创成长ETF",
+        "588170.XSHG": "科创半导体ETF",
+        "515880.XSHG": "通信ETF",
+        "601398.XSHG": "工商银行",
         "588940.XSHG": "科创50ETF富国",
-        "511880.XSHG": "银华日利货币ETF"
+        "159985.XSHE": "华夏豆粕ETF",
+        "588330.XSHG": "双创龙头ETF",
+        "511880.XSHG": "银华日利货币ETF",
     },
     
     # 本地持仓状态文件
@@ -318,7 +321,7 @@ def run_strategy_check():
         except Exception as e:
             print(f"⚠️ [交易日守卫检测警告] {e}")
 
-    print(f"\n🚀 开始执行【七星量化 ETF 原版策略】本地计算与盈亏透视: {time_str}")
+    print(f"\n🚀 开始执行【七星量化 ETF v2.2 无豆粕工行防御版】本地计算与盈亏透视: {time_str}")
     
     state = load_state()
     current_holding = state.get("current_holding", "518880.XSHG")
@@ -398,16 +401,22 @@ def run_strategy_check():
         if curr_hold_price <= stop_loss_price and entry_price > 0:
             action_type = "STOP_LOSS"
             hold_name = CONFIG["etf_names"].get(current_holding, current_holding)
-            state["current_holding"] = CONFIG["defensive_etf"]
-            state["entry_price"] = 100.0
-            state["holding_shares"] = int((total_assets * 0.985 / 100.0) // 100 * 100)
-            state["cash"] = total_assets - (state["holding_shares"] * 100.0)
-            action_msg = f"🚨 **【触发原版 5% 硬止损】**\n> 止损标的：**{current_holding} {hold_name}**\n> 成本价：`¥{entry_price:.3f}` ➔ 现价：`¥{curr_hold_price:.3f}` (亏损 `{pnl_pct:.2f}%`)\n> 决策建议：**立即清仓卖出，切换至防御标的 {CONFIG['defensive_etf']} (银华日利)**"
+            def_code = CONFIG["defensive_etf"]
+            def_name = CONFIG["etf_names"].get(def_code, def_code)
+            _, def_price = get_etf_data(def_code)
+            def_price = def_price if (def_price and def_price > 0) else 1.0
+            def_shares = int((total_assets * 0.985 / def_price) // 100 * 100)
+            state["current_holding"] = def_code
+            state["entry_price"] = def_price
+            state["holding_shares"] = def_shares
+            state["cash"] = total_assets - (def_shares * def_price)
+            state["entry_date"] = today_str
+            action_msg = f"🚨 **【触发原版 5% 硬止损】**\n> 止损标的：**{current_holding} {hold_name}**\n> 成本价：`¥{entry_price:.3f}` ➔ 现价：`¥{curr_hold_price:.3f}` (亏损 `{pnl_pct:.2f}%`)\n> 决策建议：**立即清仓卖出，切换至防御标的 {def_code} ({def_name})**"
 
     if action_type != "STOP_LOSS":
         if target_code == current_holding:
             if current_holding == CONFIG["defensive_etf"]:
-                action_msg = f"🛡️ **【继续维持防御状态】**\n> 当前持仓：**{current_holding} {CONFIG['etf_names'].get(current_holding, '')}**\n> 决策建议：全域进攻标的动量均 ≤ 0，维持货币基金避险，无需调仓"
+                action_msg = f"🛡️ **【继续维持防御状态】**\n> 当前持仓：**{current_holding} {CONFIG['etf_names'].get(current_holding, '')}**\n> 决策建议：全域进攻标的动量均 ≤ 0，维持防御标的避险，无需调仓"
             else:
                 top_sc = scores[0][2] if scores else 0.0
                 action_msg = f"🛡️ **【继续持有最强龙头】**\n> 当前持仓：**{current_holding} {CONFIG['etf_names'].get(current_holding, '')}**\n> 动量优势：**{top_sc:.3f}** (稳居榜首，继续持有吃满波段)"
@@ -423,7 +432,7 @@ def run_strategy_check():
             state["entry_date"] = today_str
             
             if target_code == CONFIG["defensive_etf"]:
-                action_msg = f"⚠️ **【转入防御状态】**\n> 原因：所有进攻 ETF 动量均未达标或触发风控\n> 建议卖出：`{current_holding} ({prev_name})`\n> 建议买入：**{target_code} ({target_name})** (货币ETF避险)"
+                action_msg = f"⚠️ **【转入防御状态】**\n> 原因：所有进攻 ETF 动量均未达标或触发风控\n> 建议卖出：`{current_holding} ({prev_name})`\n> 建议买入：**{target_code} ({target_name})** (防御标的避险)"
             else:
                 action_msg = f"🔥 **【触发原版调仓换股信号】**\n> 建议卖出：`{current_holding} ({prev_name})`\n> 建议全仓买入：**{target_code} ({target_name})**\n> 买入参考价：`¥{t_price:.3f}` 元 (约 `{new_shares:,}` 股)\n> 动量得分：**{scores[0][2]:.3f}** (全市场动量第一名)"
 

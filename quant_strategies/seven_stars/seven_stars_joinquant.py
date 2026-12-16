@@ -1,7 +1,7 @@
-# 七星高照ETF轮动策略 - 纯ETF版（最终版）
-# ETF池：黄金、豆粕、原油、白银、纳指、双创龙头、创成长、科创50（共8只）
-# 防御ETF：511880.XSHG（银华日利货币ETF）
-# v2 升级（2026-08-08 三轮迭代实证）：lookback 25→30 —— 本地无前视复核 5年 +2669.9%/Calmar3.99/六年全正，原版 +2396.5%/3.24。
+# 七星量化修改版（v2.2 跌停锁死修复版）
+# ETF池：黄金、原油、白银、纳指、创成长、科创半导体、通信（共7只，已移除科创50与豆粕）
+# 防御标的：601398.XSHG（工商银行）
+# v2.2 修复：跌停卖单取消导致内部持仓脱节锁死 Bug + 无可用资金时买入保护
 from jqdata import *
 import pandas as pd
 import numpy as np
@@ -9,22 +9,21 @@ import math
 from datetime import timedelta
 
 def initialize(context):
-    # ==================== ETF池（最终版，不含511220） ====================
+    # ==================== ETF池（7只，已移除科创50与豆粕） ====================
     g.etf_pool = [
         "518880.XSHG",  # 华安黄金ETF
-        "159985.XSHE",  # 华夏饲料豆粕期货ETF
         "501018.XSHG",  # 南方原油LOF
         "161226.XSHE",  # 国投白银LOF
         "513100.XSHG",  # 纳指ETF
-        "588330.XSHG",  # 双创龙头ETF
         "159967.XSHE",  # 创成长ETF（创业板动量成长）
-        "588940.XSHG"   # 科创50ETF富国
+        "588170.XSHG",  # 科创半导体ETF
+        "515880.XSHG"   # 通信ETF
     ]
     
     # ==================== 策略参数 ====================
     g.lookback_days = 30   # v2: 25→30 (2026-08-08 实证)
     g.holdings_num = 1
-    g.defensive_etf = "511880.XSHG"   # 银华日利货币ETF
+    g.defensive_etf = "601398.XSHG"   # 工商银行（防御标的）
     g.min_money = 5000
     g.stop_loss = 0.95
     g.loss_limit = 0.97
@@ -45,6 +44,9 @@ def initialize(context):
     set_slippage(PriceRelatedSlippage(0.0001), type='fund')
     set_order_cost(OrderCost(close_tax=0, open_commission=0.0001,
                              close_commission=0.0001, min_commission=5), type='fund')
+    set_slippage(PriceRelatedSlippage(0.0001), type='stock')
+    set_order_cost(OrderCost(close_tax=0.0005, open_commission=0.0001,
+                             close_commission=0.0001, min_commission=5), type='stock')
     
     # ==================== 定时任务 ====================
     run_daily(strategy_sell, time='14:47')
@@ -124,13 +126,15 @@ def strategy_sell(context):
     targets = ranked[:g.holdings_num] if ranked else []
     if not targets:
         targets = [g.defensive_etf]
-    for etf in g.strategy_holdings[3][:]:
+    # 直接遍历账户真实持仓，避免跌停卖单取消后状态脱节导致锁死
+    held_list = [s for s, p in context.portfolio.positions.items() if p.total_amount > 0]
+    for etf in held_list:
         if etf not in targets:
-            close_position(etf)
-    for etf in g.strategy_holdings[3][:]:
+            close_position(context, etf)
+    for etf in held_list:
         pos = context.portfolio.positions.get(etf)
-        if pos and pos.price <= pos.avg_cost * g.stop_loss:
-            close_position(etf)
+        if pos and pos.total_amount > 0 and pos.price <= pos.avg_cost * g.stop_loss:
+            close_position(context, etf)
 
 def strategy_buy(context):
     ranked = get_cached_rankings(context)
@@ -154,9 +158,10 @@ def strategy_buy(context):
         if per_val >= g.min_money:
             open_position(context, etf, per_val)
 
-def close_position(security):
+def close_position(context, security):
     order = order_target_value(security, 0)
-    if order:
+    pos = context.portfolio.positions.get(security)
+    if pos is None or pos.total_amount == 0:
         sid = g.stock_strategy.get(security)
         if sid and security in g.strategy_holdings.get(sid, []):
             g.strategy_holdings[sid].remove(security)
@@ -167,15 +172,21 @@ def close_position(security):
 def open_position(context, security, value):
     if value < g.min_money:
         return
-    # 最小下单量保护（v2.1 2026-08-08 日志检查修复）：目标与持仓差额 <100 股不下单，消除'数量不能小于100'ERROR刷屏
     price = get_current_data()[security].last_price
     pos = context.portfolio.positions.get(security)
+    avail_cash = context.portfolio.available_cash
     if pos is None or pos.total_amount == 0:
-        if price and value / price < 100:
+        if not price or value / price < 100:
             return
+        if avail_cash < price * 100 * 1.001 or avail_cash < g.min_money:
+            return
+        if value > avail_cash:
+            value = avail_cash * 0.9995
     else:
         delta = value / price - pos.total_amount
         if abs(delta) < 100:
+            return
+        if delta > 0 and delta * price > avail_cash * 0.9995:
             return
     order = order_target_value(security, value)
     if order:
@@ -186,6 +197,6 @@ def open_position(context, security, value):
 
 def print_summary(context):
     log.info(f"总资产: {context.portfolio.total_value:.2f}")
-    stocks = g.strategy_holdings[3]
+    stocks = [s for s, p in context.portfolio.positions.items() if p.total_amount > 0]
     if stocks:
         log.info(f"ETF持仓: {[s[:6] for s in stocks]}")
