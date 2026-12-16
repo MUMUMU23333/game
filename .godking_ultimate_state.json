@@ -1,11 +1,13 @@
 {
-  "last_update": "2026-12-15 14:48:39",
-  "stage_desc": "🛡️ 处于风控防御冷却期 (剩余 1 天) · 坚守农业银行防守",
-  "exec_code": null,
+  "last_update": "2026-12-16 14:48:49",
+  "stage_desc": "🌟 零时滞多头共振开仓 (领涨龙头: 天孚通信 · 动量分: 17.7)",
+  "exec_code": "300394",
   "curr_holding": null,
   "target_weights": {
-    "601288": 100.0
+    "300394": 100.0
   },
   "defense_cooldown": 0,
-  "caliber": "口径A_真攻防一体_稳健6.25倍"
+  "caliber": "口径A_真攻防一体_稳健6.25倍",
+  "peak_300394": 153.11,
+  "entry_300394": 153.11
 }
