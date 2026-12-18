@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-17",
-  "lock_time": "2026-12-17 14:48:01",
+  "date": "2026-12-18",
+  "lock_time": "2026-12-18 14:48:02",
   "decision": {
-    "check_time": "2026-12-17 14:48:01",
+    "check_time": "2026-12-18 14:48:02",
     "state": "🚀 大宗黄金多头主升 (榜首 [方正富邦科技创新混合C])",
-    "gold_desc": "🔥 黄金进入主升通道 (站稳20MA, 5日 +0.87%)",
+    "gold_desc": "🔥 黄金进入主升通道 (站稳20MA, 5日 -0.45%)",
     "best_tech": {
       "code": "008641",
       "name": "方正富邦科技创新混合C",
-      "score": 12.66
+      "score": 6.93
     },
     "track1": {
       "track_key": "track1",
       "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第13天】",
-      "friction_status": "🔒 30天降频锁仓中 (13/30天) · 已满7天免赎",
-      "holding_days": 13,
+      "action_title": "🔒【30天降频锁生效 · 持仓第14天】",
+      "friction_status": "🔒 30天降频锁仓中 (14/30天) · 已满7天免赎",
+      "holding_days": 14,
       "target_fund": "024417",
       "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": -1.47,
-      "est_nav": 1.9395,
+      "est_pct": 0.12,
+      "est_nav": 1.9374,
       "timesfm_tag": "常态通道",
-      "reason": "挑战者 [方正富邦科技创新混合C] 虽暂居榜首 (+12.66分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [方正富邦科技创新混合C] 虽暂居榜首 (+6.93分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "track3": {
       "track_key": "track3",
       "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第9天】",
-      "friction_status": "🔒 30天降频锁仓中 (9/30天) · 已满7天免赎",
-      "holding_days": 9,
+      "action_title": "🔒【30天降频锁生效 · 持仓第10天】",
+      "friction_status": "🔒 30天降频锁仓中 (10/30天) · 已满7天免赎",
+      "holding_days": 10,
       "target_fund": "005494",
       "target_name": "鑫元价值精选混合C",
-      "est_pct": -0.1,
-      "est_nav": 1.3976,
+      "est_pct": -0.12,
+      "est_nav": 1.3868,
       "timesfm_tag": "🚀 TimesFM Patch多头加速(+10%)",
-      "reason": "挑战者 [方正富邦科技创新混合C] 虽暂居榜首 (+12.66分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [方正富邦科技创新混合C] 虽暂居榜首 (+6.93分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",
-    "est_pct": -1.47,
+    "est_pct": 0.12,
     "us_premarket": {
       "avg_pct": 0.0,
       "detail": ""
