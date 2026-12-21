@@ -88,6 +88,12 @@ jobs:
             python precision_scheduler.py --target 14:48
           fi
           python chinext_bank_strategy_notifier.py --push
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .star_bank_state.json || true
+          git commit -m "chore(chinext_bank): auto sync state [skip ci]" || echo "无科创-银行状态变更"
+          git pull --rebase --autostash || true
+          git push || echo "chinext_bank git push skipped"
           # 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】14:48 尾盘黄金决断:
           python godking_ultimate_notifier.py --push
           # 🚀【已拆分为下方独立并行 Job `run-fund-rotation` 于 14:48 准点独享发射，不再等待 71 矛阻塞】

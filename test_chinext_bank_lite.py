@@ -61,6 +61,26 @@ class TestChinextBankLite(unittest.TestCase):
         self.assertTrue(ev_nd_ok["eligible"])
         self.assertFalse(ev_nd_blk["eligible"])
 
+    def test_qdii_hold_buffer_5pct(self):
+        up = make_df(np.linspace(1.0, 1.5, 45))
+        # 513310 at 15%: blocked on new entry (>13%), allowed if held (<=18%), blocked at 18.5%
+        self.assertFalse(lite.evaluate_single_asset("513310", up, premium_pct=15.0, is_held=False)["eligible"])
+        self.assertTrue(lite.evaluate_single_asset("513310", up, premium_pct=15.0, is_held=True)["eligible"])
+        self.assertFalse(lite.evaluate_single_asset("513310", up, premium_pct=18.5, is_held=True)["eligible"])
+        # 513100 at 24.5%: blocked on new entry (>22%), allowed if held (<=27%), blocked at 27.5%
+        self.assertFalse(lite.evaluate_single_asset("513100", up, premium_pct=24.5, is_held=False)["eligible"])
+        self.assertTrue(lite.evaluate_single_asset("513100", up, premium_pct=24.5, is_held=True)["eligible"])
+        self.assertFalse(lite.evaluate_single_asset("513100", up, premium_pct=27.5, is_held=True)["eligible"])
+
+        dfs = {c: make_df(np.linspace(1.0, 0.85, 45)) for c in lite.ATTACK_POOL}
+        dfs["513310"] = up
+        dfs[lite.DEFENSE_GOLD] = make_df([1.0] * 45)
+        dfs[lite.DEFENSE_BANK] = make_df([5.0] * 45)
+        dec_new = lite.compute_decision(dfs, premiums={"513310": 15.0}, k_slots=1, held_codes=set())
+        dec_held = lite.compute_decision(dfs, premiums={"513310": 15.0}, k_slots=1, held_codes={"513310"})
+        self.assertNotIn("513310", dec_new["target_weights"])
+        self.assertEqual(dec_held["target_weights"], {"513310": 100.0})
+
     def test_gold_shield_cooldown(self):
         gold_drop = make_df([1.0] * 30 + [0.99, 0.98, 0.97, 0.96, 0.95])
         s0, cd0, _ = lite.update_gold_shield(gold_drop, prev_cooldown=0)

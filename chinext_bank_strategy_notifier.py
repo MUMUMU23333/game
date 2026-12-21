@@ -55,6 +55,7 @@ QDII_PREMIUM_LIMITS: Dict[str, float] = {
     "513310": 13.0,
     "513100": 22.0,
 }
+QDII_HOLD_BUFFER = 5.0        # 已持仓宽限 +5% 缓冲 (开仓 13%/22%，持仓红线 18%/27%)
 QDII_CODES = set(QDII_PREMIUM_LIMITS.keys())
 
 ASSET_NAMES: Dict[str, str] = {
@@ -218,7 +219,9 @@ def update_gold_shield(gold_df: pd.DataFrame, prev_cooldown: int = 0) -> Tuple[b
 
 
 # ============================ 核心决策引擎 ============================
-def evaluate_single_asset(code: str, df: pd.DataFrame, premium_pct: Optional[float] = None) -> dict:
+def evaluate_single_asset(
+    code: str, df: pd.DataFrame, premium_pct: Optional[float] = None, is_held: bool = False
+) -> dict:
     ok, reason = validate_kline_df(df)
     if not ok:
         return {
@@ -244,13 +247,15 @@ def evaluate_single_asset(code: str, df: pd.DataFrame, premium_pct: Optional[flo
     qdii_blocked = False
     qdii_note = ""
     if code in QDII_CODES:
-        limit = QDII_PREMIUM_LIMITS.get(code, QDII_PREMIUM_LIMIT)
+        base_limit = QDII_PREMIUM_LIMITS.get(code, QDII_PREMIUM_LIMIT)
+        limit = base_limit + (QDII_HOLD_BUFFER if is_held else 0.0)
+        lim_tag = f"持仓上限{limit:.0f}%" if is_held else f"上限{limit:.0f}%"
         if premium_pct is not None and math.isfinite(premium_pct):
             if premium_pct > limit:
                 qdii_blocked = True
-                qdii_note = f"溢价{premium_pct:+.1f}%>上限{limit:.0f}%"
+                qdii_note = f"溢价{premium_pct:+.1f}%>{lim_tag}"
             else:
-                qdii_note = f"溢价{premium_pct:+.1f}%/上限{limit:.0f}%"
+                qdii_note = f"溢价{premium_pct:+.1f}%/{lim_tag}"
         else:
             qdii_note = "IOPV暂不可用"
 
@@ -301,13 +306,17 @@ def compute_decision(
     premiums: Optional[Dict[str, Optional[float]]] = None,
     k_slots: int = DEFAULT_SLOTS,
     prev_gold_cooldown: int = 0,
+    held_codes: Optional[set] = None,
 ) -> dict:
     premiums = premiums or {}
+    held_set = set(held_codes or ())
     evaluations = []
     warnings_list: List[str] = []
 
     for code in ATTACK_POOL:
-        ev = evaluate_single_asset(code, dfs.get(code, pd.DataFrame()), premium_pct=premiums.get(code))
+        ev = evaluate_single_asset(
+            code, dfs.get(code, pd.DataFrame()), premium_pct=premiums.get(code), is_held=(code in held_set)
+        )
         evaluations.append(ev)
         if not ev["valid"]:
             warnings_list.append(f"{code} {ev['name']}: {ev['status']}")
@@ -592,10 +601,15 @@ class StarBankOmniV59Notifier:
             dfs[code] = df
         self._last_prices = prices
 
+        prev_state = load_state(self.state_path)
+        prev_weights = prev_state.get("target_weights", {}) if isinstance(prev_state, dict) else {}
+        held_codes = {str(c) for c, w in prev_weights.items() if float(w or 0.0) > 0.0}
         prev_cd, last_dt = load_cooldown_state(self.state_path)
         # 同一交易日早盘/尾盘重复计算时不重复扣减冷却天数
         effective_prev_cd = prev_cd if last_dt != today_str else max(0, prev_cd)
-        decision = compute_decision(dfs, premiums=premiums, k_slots=self.slots, prev_gold_cooldown=effective_prev_cd)
+        decision = compute_decision(
+            dfs, premiums=premiums, k_slots=self.slots, prev_gold_cooldown=effective_prev_cd, held_codes=held_codes
+        )
         decision["prices"] = prices
         assert abs(sum(decision["target_weights"].values()) - 100.0) < 1e-6
 
