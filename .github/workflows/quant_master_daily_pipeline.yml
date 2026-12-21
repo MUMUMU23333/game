@@ -64,20 +64,17 @@ jobs:
           python local_etf_quant_bot.py --now
 
       # ----------------------------------------------------------------------
-      # 阶段 2: 14:48 准点触发 科创-银行轮动 · 极简 D 版 (5万小资金专属)
+      # 阶段 2: 14:48 准点触发 终极神王体 (49矛)
+      # 注: 科创-银行轮动 (极简 D 版) 已拆分为下方独立并行 Job `run-chinext-bank` 于 14:54 准点独享发射
       # ----------------------------------------------------------------------
-      - name: ⏳ [阶段 2] 等待至 14:48:00 并执行 科创-银行轮动 (极简 D 版)
+      - name: ⏳ [阶段 2] 等待至 14:48:00 并执行 终极神王体 49矛
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           GODKING_WEBHOOK: ${{ secrets.GODKING_WEBHOOK }}
           CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
-          CHINEXT_BANK_FEISHU_WEBHOOK: ${{ secrets.CHINEXT_BANK_FEISHU_WEBHOOK }}
-          CHINEXT_BANK_FEISHU_SECRET: ${{ secrets.CHINEXT_BANK_FEISHU_SECRET }}
           GODKING_FEISHU_WEBHOOK: ${{ secrets.GODKING_FEISHU_WEBHOOK }}
           GODKING_FEISHU_SECRET: ${{ secrets.GODKING_FEISHU_SECRET }}
-          FUND_ROTATION_FEISHU_WEBHOOK: ${{ secrets.FUND_ROTATION_FEISHU_WEBHOOK }}
-          FUND_ROTATION_FEISHU_SECRET: ${{ secrets.FUND_ROTATION_FEISHU_SECRET }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
@@ -87,13 +84,6 @@ jobs:
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:48
           fi
-          python chinext_bank_strategy_notifier.py --push
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add .star_bank_state.json || true
-          git commit -m "chore(chinext_bank): auto sync state [skip ci]" || echo "无科创-银行状态变更"
-          git pull --rebase --autostash || true
-          git push || echo "chinext_bank git push skipped"
           # 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】14:48 尾盘黄金决断:
           python godking_ultimate_notifier.py --push
           # 🚀【已拆分为下方独立并行 Job `run-fund-rotation` 于 14:48 准点独享发射，不再等待 71 矛阻塞】
@@ -235,3 +225,53 @@ jobs:
           git commit -m "chore(fund): auto sync dual-track state and 14:48 decision [skip ci]" || echo "无基金状态变更"
           git pull --rebase --autostash || true
           git push || echo "Fund git push skipped"
+
+  # ------------------------------------------------------------------------
+  # 👑 独立并行 Job: 科创-银行轮动 · 极简 D 版 14:54 准点独享发射 (零阻塞)
+  # ------------------------------------------------------------------------
+  run-chinext-bank:
+    runs-on: ubuntu-latest
+    env:
+      TZ: 'Asia/Shanghai'
+
+    steps:
+      - name: 检出量化策略仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11 运行环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: 安装量化核心计算与推送依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 🛑 A股交易日休市熔断检测
+        id: guard_cb
+        run: |
+          python trade_day_guard.py --assert-trade-day
+
+      - name: ⏳ 等待至 14:54:00 并执行 科创-银行轮动 (极简 D 版)
+        if: "${{ (steps.guard_cb.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_WEBHOOK: ${{ secrets.CHINEXT_BANK_FEISHU_WEBHOOK }}
+          CHINEXT_BANK_FEISHU_SECRET: ${{ secrets.CHINEXT_BANK_FEISHU_SECRET }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+        run: |
+          if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
+            python precision_scheduler.py --target 14:54
+          fi
+          python chinext_bank_strategy_notifier.py --push
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .star_bank_state.json || true
+          git commit -m "chore(chinext_bank): auto sync state [skip ci]" || echo "无科创-银行状态变更"
+          git pull --rebase --autostash || true
+          git push || echo "chinext_bank git push skipped"

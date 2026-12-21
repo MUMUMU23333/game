@@ -533,7 +533,7 @@ def save_cooldown_state(cooldown: int, date_str: str, path: str = STATE_FILE) ->
 def format_report(decision: dict, prices: Dict[str, float], total_cash: float = 50000.0) -> str:
     mode_tag = "单槽100%" if decision["k_slots"] == 1 else f"{decision['k_slots']}槽等权"
     now_h = datetime.now().hour
-    period_desc = "早盘 09:26 集合竞价速查 (⚠️观察窗口·14:48最终定型)" if now_h < 12 else "尾盘 14:48 最终实操定型"
+    period_desc = "早盘 09:26 集合竞价速查 (⚠️观察窗口·14:54最终定型)" if now_h < 12 else "尾盘 14:54 最终实操定型"
     lines = [
         f"👑 **科创-银行轮动 · 极简 D 版 ({mode_tag})**",
         f"⏱ `{decision['timestamp']}` | {period_desc}",
@@ -725,7 +725,7 @@ class StarBankOmniV59Notifier:
             print("💡 [本地计算模式] 未附加 --push，仅在控制台输出卡片，不发送网络推送。")
             return
 
-        period_tag = "MORNING_0926" if is_morning else "AFTERNOON_1448"
+        period_tag = "MORNING_0926" if is_morning else "AFTERNOON_1454"
         summary_str = f"{period_tag}_{decision['target_weights']}_{decision['stage_desc']}_{now_dt.strftime('%Y-%m-%d')}"
         curr_hash = hashlib.md5(summary_str.encode("utf-8")).hexdigest()
 
