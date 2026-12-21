@@ -545,7 +545,7 @@ def format_report(decision: dict, prices: Dict[str, float], total_cash: float = 
     orders, rem = compute_lot_orders(decision["target_weights"], prices, total_cash)
     for o in orders:
         lines.append(
-            f"• `{o['code']}` **{o['name']}**：**`{o['w_pct']:.1f}%`** "
+            f"• <font color=\"red\">**{o['code']} {o['name']}**</font>：**`{o['w_pct']:.1f}%`** "
             f"| 现价 `{o['price']:.3f}` → 约 **`{o['shares']} 股`**（`{o['lots']} 手`，约 `{o['est_amt']:,.0f} 元`）"
         )
     lines.append(f"• 预计剩余零头现金：`{rem:,.0f} 元`")
