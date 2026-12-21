@@ -20,7 +20,7 @@ def resolve_feishu_creds(strategy_key: str):
     local_cfg = {}
     if os.path.exists(LOCAL_CFG_PATH):
         try:
-            with open(LOCAL_CFG_PATH, "r", encoding="utf-8") as f:
+            with open(LOCAL_CFG_PATH, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
             local_cfg = data.get(strategy_key, {}) if isinstance(data, dict) else {}
         except Exception:
