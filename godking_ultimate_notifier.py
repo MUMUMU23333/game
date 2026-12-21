@@ -621,12 +621,12 @@ class GodKingUltimateNotifier:
             action_tag = f"【执行建仓 · 买入 {exec_name}】"
             action_color = "🎯"
             action_desc = f"{action_color} **操作指令**: **{action_tag}** · 目标敞口 **100%**"
-            action_box = f"> {action_desc}\n> 🚀 **交易动作**: 发现全域多头突破龙头 **{exec_name} ({exec_code})**，动量达标，尾盘 14:48 执行建仓！"
+            action_box = f"> {action_desc}\n> 🚀 **交易动作**: 发现全域多头突破龙头 **{exec_name} ({exec_code})**，动量达标，尾盘 14:30 执行建仓！"
         elif exec_code is not None and exec_code != curr_holding:
             action_tag = f"【执行换仓 · 换入 {exec_name}】"
             action_color = "🔄"
             action_desc = f"{action_color} **操作指令**: **{action_tag}**"
-            action_box = f"> {action_desc}\n> ⚠️ **换仓动作**: 尾盘 14:48 **卖出原持仓 {curr_name} ({curr_holding})** ➔ **100% 调仓买入新龙头 {exec_name} ({exec_code})**！"
+            action_box = f"> {action_desc}\n> ⚠️ **换仓动作**: 尾盘 14:30 **卖出原持仓 {curr_name} ({curr_holding})** ➔ **100% 调仓买入新龙头 {exec_name} ({exec_code})**！"
         else:
             action_tag = "【双核避险 · 黄金+农行】"
             action_color = "🛡️"
@@ -685,7 +685,7 @@ class GodKingUltimateNotifier:
         cand_text = "\n".join(cand_lines) if cand_lines else "> 暂无多头达标标的"
 
         card = f"""### 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】
-> ⏰ **决策时钟**: `{ts}` (尾盘 14:48 最终定仓确认 · 👑 49矛精锐矩阵)
+> ⏰ **决策时钟**: `{ts}` (尾盘 14:30 最终定仓确认 · 👑 49矛精锐矩阵)
 > 🛡️ **当前持仓**: **{curr_name} {f'({curr_holding})' if curr_holding else ''}**
 > 🎯 **核心决策**: **{action_tag}** · 目标敞口 **`{stage_exp*100:.0f}%`**
 > 🏛️ **宏观战况**: {scissors['status_str']}
@@ -696,7 +696,7 @@ class GodKingUltimateNotifier:
 {action_box}
 
 ---
-#### 📊 【今日实操买单与精确份额 (尾盘 14:48 执行)】
+#### 📊 【今日实操买单与精确份额 (尾盘 14:30 执行)】
 {alloc_text}
 
 ---
@@ -994,7 +994,7 @@ class GodKingUltimateNotifier:
                 pass
 
     def run(self, send_push: bool = False, force_push: bool = False, dry_run: bool = False):
-        """主入口执行流程 (尾盘 14:48 执行)"""
+        """主入口执行流程 (尾盘 14:30 执行)"""
         now_dt = datetime.now()
 
         # 🛑 交易日休市熔断守卫：非交易日不运行、不计算、不推送
@@ -1009,14 +1009,14 @@ class GodKingUltimateNotifier:
             except Exception as e:
                 print(f"⚠️ [交易日守卫检测警告] {e}")
 
-        # 🛑 尾盘决策时间窗口硬守卫：严防非 14:35~15:10 触发
+        # 🛑 尾盘决策时间窗口硬守卫：严防非 14:25~15:10 触发
         is_force = force_push or "--force" in sys.argv or "-f" in sys.argv or dry_run
-        if not is_force and not ((now_dt.hour == 14 and now_dt.minute >= 35) or (now_dt.hour == 15 and now_dt.minute <= 10)):
-            print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 14:35~15:10 尾盘决策窗口，硬锁拒绝发射尾盘卡！")
+        if not is_force and not ((now_dt.hour == 14 and now_dt.minute >= 25) or (now_dt.hour == 15 and now_dt.minute <= 10)):
+            print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 14:25~15:10 尾盘决策窗口，硬锁拒绝发射尾盘卡！")
             return
 
         print("=" * 80)
-        print("👑 正在执行【终极神王体 · 49矛精锐极限收益版】尾盘 14:48 决策雷达...")
+        print("👑 正在执行【终极神王体 · 49矛精锐极限收益版】尾盘 14:30 决策雷达...")
         print("=" * 80)
 
         decision = self.calculate_strategy_signal(persist=not dry_run)

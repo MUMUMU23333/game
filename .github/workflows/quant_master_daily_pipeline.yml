@@ -84,9 +84,8 @@ jobs:
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:48
           fi
-          # 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】14:48 尾盘黄金决断:
-          python godking_ultimate_notifier.py --push
-          # 🚀【已拆分为下方独立并行 Job `run-fund-rotation` 于 14:48 准点独享发射，不再等待 71 矛阻塞】
+          # 🚀【49矛精锐极限收益版已拆分为独立工作流 `.github/workflows/godking_49spears_daily.yml` 于 14:30 准点独享发射】
+          # 🚀【已拆分为下方独立并行 Job `run-fund-rotation` 于 14:48 准点独享发射，不再等待阻塞】
 
       # ----------------------------------------------------------------------
       # 阶段 3: 14:55 准点触发 五福 5.2 策略 (尾盘黄金决断)
