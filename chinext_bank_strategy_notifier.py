@@ -1,710 +1,688 @@
 # -*- coding: utf-8 -*-
 """
-====================================================================================================
-👑【科创-银行轮动ETF策略 · V5.9 Apex-Master 终极巅峰版 · 14大长矛全域平铺版】
-====================================================================================================
-战略升级定位：
-  • 官方终审战报 (2017-08-01 至 2026-09-18 · 2220交易日·扣除真实滑点与万一佣金摩擦):
-    - 10 年累计总收益: +357,576,647.63% 🏆 (增幅 3,575,767.5 倍 · 年化复合 CAGR: +461.52%)
-    - 最大历史回撤: -18.87% 🛡️ | 夏普比率: 5.05 | 索提诺: 8.86 | 卡玛比率: 22.36 👑
-    - 期末资产净值: ¥357,576,647,630 (10万元本金)
-
-核心技术革新 (14大长矛全域直接平铺矩阵)：
-  1. 【全域进攻端三度扩充 · 深度融合 [512170 医疗 + 159992 创新药 + 520880 港股通创新药]】:
-     - 512170 (A股医疗器械+CXO大白马底座) + 159992 (A股创新药高弹性龙头) + 520880 (港股通创新药全球弹性先锋)
-     - 501046 (微盘定增多策略高阿尔法) + 515880 (通信/CPO/AI算力主升浪)
-     - 与科创100 (588170)、创成长 (159967)、纳指100 (513100)、创AI (159363)、科创50 (588000)、
-       创业板 (159915)、科创50增强 (588460)、1000增强 (159680)、中韩半导体 (513310) 形成 14 大长矛全域无缝竞技池
-  2. 【架构裁决 · 全域平铺全面压制分层架构】:
-     - 摒弃分层二级选拔（彻底消除时滞阻断与子池锁死），全生命周期多抓 30% 创新药独立暴涨主升浪
-  3. 【防守端双重壁垒 · 现货黄金 + 农业银行/招商银行】:
-     - 黄金端锁定低波黄金现货 518880；银行端动态优选 601288 农业银行 与 600036 招商银行
-  4. 【风控端四重铁锁 · ATR 动态吊灯 + MAE 早期失效断路 + 剪刀差宏观雷达 + MOMENT 异常断路】
-====================================================================================================
+科创-银行轮动策略 · 极简 D 版 (5万元小资金专属 · 线上/线下统一部署版)
+--------------------------------------------------------------------------------
+核心配置:
+  • 9 只核心进攻 + 2 只极简防守 (518880 黄金 + 601288 农业银行)
+  • 单槽 100% 集中轮动 (支持 --slots 2 一键切双槽 50%/50%)
+  • WLS15 × (0.5 + ER20) 打分 + ER(20) ≥ 0.25 + 均线多头锁
+  • 黄金破位盾带 3 个交易日冷却期 (消灭 1 日往返闪跳摩擦)
+  • QDII 分标的溢价过热锁 (513310 中韩半>13%, 513100 纳指>22% 拦截)
+  • 5 万元整手下单换算 (100 股整数倍 + 零头现金提示)
+  • 兼容 V5.9 Apex-Master 全部上游调度与下游接口 (StarBankOmniV59Notifier / ASSET_NAMES)
 """
 
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import math
 import os
 import sys
-import json
 import time
-import hashlib
-import requests
-import warnings
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple
+
 import numpy as np
 import pandas as pd
-from datetime import datetime
+import requests
 
-warnings.filterwarnings('ignore', category=pd.errors.PerformanceWarning)
-
-if sys.platform == 'win32':
+if sys.platform == "win32":
     try:
-        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
 
-# 默认推送 Webhook（仅从环境变量读取，严禁硬编码）
-CHINEXT_BANK_WEBHOOK = os.environ.get('CHINEXT_BANK_WEBHOOK', '').strip()
+# ============================ 极简 D 核心配置 ============================
+ATTACK_POOL: List[str] = [
+    "513100",  # 纳指ETF国泰 (QDII)
+    "515880",  # 通信ETF国泰
+    "513310",  # 中韩半导体ETF华泰柏瑞 (QDII)
+    "588170",  # 科创半导体ETF华夏
+    "516860",  # 金融科技ETF博时
+    "159530",  # 机器人ETF易方达
+    "159206",  # 卫星ETF永赢
+    "159985",  # 豆粕ETF华夏 (零相关压回撤锚)
+    "501046",  # 财通福鑫定开混合LOF (5万元单槽零冲击)
+]
+
+DEFENSE_GOLD = "518880"
+DEFENSE_BANK = "601288"
+
+# 分标的溢价上限 (%)：适配场外停申购/额度受限后的常态溢价中枢，仅拦截情绪加速过热段
+QDII_PREMIUM_LIMITS: Dict[str, float] = {
+    "513310": 13.0,
+    "513100": 22.0,
+}
+QDII_CODES = set(QDII_PREMIUM_LIMITS.keys())
+
+ASSET_NAMES: Dict[str, str] = {
+    "513100": "纳指ETF国泰",
+    "515880": "通信ETF国泰",
+    "513310": "中韩半导体ETF华泰柏瑞",
+    "588170": "科创半导体ETF华夏",
+    "516860": "金融科技ETF博时",
+    "159530": "机器人ETF易方达",
+    "159206": "卫星ETF永赢",
+    "159985": "豆粕ETF华夏",
+    "501046": "财通福鑫定开混合LOF",
+    "518880": "黄金ETF华安",
+    "601288": "农业银行",
+}
+
+WLS_WINDOW = 15
+ER_WINDOW = 20
+ER_FLOOR = 0.25
+DEFAULT_SLOTS = 1             # 极简 D 默认单槽 100%
+GOLD_SHIELD_COOLDOWN_DAYS = 3 # 黄金破位盾触发后冷却 3 个交易日
+QDII_PREMIUM_LIMIT = 5.0      # 兜底默认值 (仅用于未单独配置上限的 QDII)
+MAX_SINGLE_DAY_JUMP = 0.22    # 单日涨跌 > 22% 视作脏数据跳过
+MIN_BARS_REQUIRED = 25
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(BASE_DIR, ".chinext_bank_push_cache.json")
 STATE_FILE = os.path.join(BASE_DIR, ".star_bank_state.json")
-
-# 14 大进攻标的 + 3 大防守标的 + 1 基准
-ALL_CODES = [
-    '588170', '159967', '513100', '159363', '588000', '159915', '588460', '159680', '513310',
-    '501046', '515880',
-    '512170', '159992', '520880',
-    '518880', '601288', '600036', '510300'
-]
-
-ASSET_NAMES = {
-    '588170': '科创100ETF',
-    '159967': '创成长ETF',
-    '513100': '纳指100ETF',
-    '159363': '创AI ETF',
-    '588000': '科创50ETF',
-    '159915': '创业板ETF',
-    '588460': '科创50增强',
-    '159680': '1000增强ETF',
-    '513310': '中韩半导体ETF',
-    '501046': '财通福享LOF',
-    '515880': '通信ETF',
-    '512170': '医疗ETF',
-    '159992': '创新药ETF',
-    '520880': '港股通创新药ETF',
-    '518880': '黄金ETF',
-    '601288': '农业银行',
-    '600036': '招商银行',
-    '510300': '沪深300ETF'
-}
+CHINEXT_BANK_WEBHOOK = os.environ.get("CHINEXT_BANK_WEBHOOK", "").strip()
+ALL_CODES: List[str] = list(dict.fromkeys(ATTACK_POOL + [DEFENSE_GOLD, DEFENSE_BANK]))
 
 
-class StarBankOmniV59Notifier:
-    """👑 科创-银行轮动 (V5.9 Apex-Master 终极巅峰版 · 14大长矛全域直接平铺版) 监控与推送引擎"""
+def get_market_prefix(code: str) -> str:
+    return "sh" if str(code).startswith(("51", "52", "56", "58", "60", "68", "50")) else "sz"
 
-    def __init__(self, webhook_url: str = CHINEXT_BANK_WEBHOOK, cache_path: str = CACHE_FILE, state_path: str = STATE_FILE):
-        self.webhook_url = webhook_url
-        self.cache_path = cache_path
-        self.state_path = state_path
-        self.session = requests.Session()
-        self.session.trust_env = False
-        self.session.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-        self.attack_pool = [
-            '588170', '159967', '513100', '159363',
-            '588000', '159915', '588460', '159680', '513310',
-            '501046', '515880',
-            '512170', '159992', '520880'
-        ]
-        self.atr_multiplier = 1.65
-        self.vol_boost_thresh = 1.08
 
-    def fetch_history_kline(self, code: str, count: int = 400) -> pd.DataFrame:
-        """获取日K线数据 (新浪财经主通道 + 腾讯财经备用通道，双重冗余)"""
-        market = 'sh' if code.startswith(('51', '52', '56', '58', '60', '68', '50')) else 'sz'
-        
-        # 1. 主通道：新浪财经高可用高频日K线接口
-        sina_symbol = f"{market}{code}"
-        sina_url = f"https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol={sina_symbol}&scale=240&ma=no&datalen={min(count, 800)}"
+# ============================ 纯数学与防呆守卫 ============================
+def calc_er(closes: np.ndarray, window: int = ER_WINDOW) -> float:
+    if closes is None or len(closes) < window + 1:
+        return 0.0
+    seg = closes[-(window + 1) :]
+    if not np.all(np.isfinite(seg)) or np.any(seg <= 0):
+        return 0.0
+    net = abs(float(seg[-1] - seg[0]))
+    path = float(np.sum(np.abs(np.diff(seg))))
+    if path <= 1e-12 or not math.isfinite(path):
+        return 0.0
+    return max(0.0, min(1.0, net / path))
+
+
+def calc_wls_score(closes: np.ndarray, window: int = WLS_WINDOW) -> Tuple[float, float]:
+    if closes is None or len(closes) < window:
+        return 0.0, 0.0
+    seg = closes[-window:]
+    if not np.all(np.isfinite(seg)) or np.any(seg <= 0):
+        return 0.0, 0.0
+    y = np.log(seg.astype(float))
+    x = np.arange(window, dtype=float)
+    w = np.linspace(1.0, 2.0, window)
+    w_sum = float(np.sum(w))
+    x_bar = float(np.sum(w * x) / w_sum)
+    y_bar = float(np.sum(w * y) / w_sum)
+    denom = float(np.sum(w * (x - x_bar) ** 2))
+    if denom <= 1e-12:
+        return 0.0, 0.0
+    slope = float(np.sum(w * (x - x_bar) * (y - y_bar)) / denom)
+    intercept = y_bar - slope * x_bar
+    ss_res = float(np.sum(w * (y - (slope * x + intercept)) ** 2))
+    ss_tot = float(np.sum(w * (y - y_bar) ** 2))
+    if ss_tot <= 1e-12:
+        return 0.0, 0.0
+    r2 = max(0.0, min(1.0, 1.0 - ss_res / ss_tot))
+    ann_ret = math.exp(max(-10.0, min(10.0, slope * 250.0))) - 1.0
+    score = ann_ret * r2
+    return (score, r2) if math.isfinite(score) else (0.0, 0.0)
+
+
+def validate_kline_df(df: pd.DataFrame) -> Tuple[bool, str]:
+    if df is None or df.empty:
+        return False, "空K线"
+    if not {"date", "open", "high", "low", "close"}.issubset(set(df.columns)):
+        return False, "缺OHLC列"
+    if len(df) < MIN_BARS_REQUIRED:
+        return False, f"样本不足({len(df)}<{MIN_BARS_REQUIRED})"
+    closes = pd.to_numeric(df["close"], errors="coerce").values[-MIN_BARS_REQUIRED:]
+    if not np.all(np.isfinite(closes)) or np.any(closes <= 0):
+        return False, "近25日含非正或NaN价"
+    max_jump = float(np.max(np.abs(closes[1:] / closes[:-1] - 1.0)))
+    if max_jump > MAX_SINGLE_DAY_JUMP:
+        return False, f"疑似脏跳空({max_jump*100:.1f}%)"
+    return True, "OK"
+
+
+def stitch_realtime_bar(df: pd.DataFrame, quote: Optional[dict], now_dt: datetime) -> pd.DataFrame:
+    if df is None or df.empty or not quote:
+        return df
+    q_price = float(quote.get("price", 0.0) or 0.0)
+    if not math.isfinite(q_price) or q_price <= 0:
+        return df
+    today_str = now_dt.strftime("%Y-%m-%d")
+    can_append = now_dt.hour > 9 or (now_dt.hour == 9 and now_dt.minute >= 15)
+    out = df.copy()
+    out["date"] = out["date"].astype(str).str.slice(0, 10)
+    out = out.sort_values("date").drop_duplicates(subset=["date"], keep="last").reset_index(drop=True)
+    last_date = str(out["date"].iloc[-1])
+
+    open_p = float(quote.get("open_price") or q_price)
+    if open_p <= 0 or not math.isfinite(open_p):
+        open_p = q_price
+    high_p = max(float(quote.get("high_price") or q_price), open_p, q_price)
+    low_p = min(float(quote.get("low_price") or q_price), open_p, q_price)
+    vol = max(0.0, float(quote.get("volume") or 0.0))
+
+    if last_date < today_str and can_append:
+        row = pd.DataFrame(
+            [{"date": today_str, "open": open_p, "close": q_price, "high": high_p, "low": low_p, "volume": vol}]
+        )
+        out = pd.concat([out, row], ignore_index=True)
+    elif last_date == today_str:
+        idx = out.index[-1]
+        out.loc[idx, "close"] = q_price
+        out.loc[idx, "high"] = max(float(out.loc[idx, "high"]), high_p)
+        out.loc[idx, "low"] = min(float(out.loc[idx, "low"]), low_p)
+        if vol > 0:
+            out.loc[idx, "volume"] = max(float(out.loc[idx, "volume"]), vol)
+    return out
+
+
+def normalize_weights_100(weights: Dict[str, float]) -> Dict[str, float]:
+    clean = {k: round(max(0.0, float(v)), 1) for k, v in weights.items() if float(v) > 0.05}
+    if not clean:
+        return {DEFENSE_BANK: 100.0}
+    diff = round(100.0 - sum(clean.values()), 1)
+    if abs(diff) > 0.0:
+        tgt = DEFENSE_BANK if DEFENSE_BANK in clean else max(clean, key=clean.get)
+        clean[tgt] = round(max(0.0, clean[tgt] + diff), 1)
+    return {k: v for k, v in clean.items() if v > 0.0}
+
+
+def update_gold_shield(gold_df: pd.DataFrame, prev_cooldown: int = 0) -> Tuple[bool, int, str]:
+    """
+    黄金破位盾 (带 3 日冷却期，消灭 1 日往返闪跳摩擦):
+      - 若 518880 < MA20 且 近5日跌幅 < -2.5%: 立即激活盾并重置冷却=3
+      - 否则若上一交易日仍在冷却期内 (prev_cooldown > 0): 保持盾开启，冷却减 1
+      - 否则: 正常 50%黄金 + 50%农行
+    """
+    ok, _ = validate_kline_df(gold_df)
+    if not ok:
+        return True, GOLD_SHIELD_COOLDOWN_DAYS, "黄金数据异常(保守切100%农行)"
+    arr = pd.to_numeric(gold_df["close"], errors="coerce").values.astype(float)
+    p = arr[-1]
+    ma20 = float(np.mean(arr[-20:]))
+    r5 = (p / arr[-6] - 1.0) * 100.0 if len(arr) >= 6 and arr[-6] > 0 else 0.0
+    raw_brk = (p < ma20) and (r5 < -2.5)
+    prev_cd = max(0, int(prev_cooldown or 0))
+    if raw_brk:
+        return True, GOLD_SHIELD_COOLDOWN_DAYS, f"已触发(黄金5日{r5:+.2f}%破MA20 · 锁定冷却{GOLD_SHIELD_COOLDOWN_DAYS}日)"
+    if prev_cd > 0:
+        return True, prev_cd - 1, f"冷却保护中(剩余{prev_cd - 1}日 · 维持100%农行)"
+    return False, 0, f"正常(黄金MA20={(p/ma20-1)*100:+.2f}%, 5日{r5:+.2f}%)"
+
+
+# ============================ 核心决策引擎 ============================
+def evaluate_single_asset(code: str, df: pd.DataFrame, premium_pct: Optional[float] = None) -> dict:
+    ok, reason = validate_kline_df(df)
+    if not ok:
+        return {
+            "code": code,
+            "name": ASSET_NAMES.get(code, code),
+            "valid": False,
+            "eligible": False,
+            "status": f"数据拦截:{reason}",
+        }
+
+    closes = pd.to_numeric(df["close"], errors="coerce")
+    arr = closes.values.astype(float)
+    p = float(arr[-1])
+    ema8 = float(closes.ewm(span=8, adjust=False).mean().iloc[-1])
+    ema20 = float(closes.ewm(span=20, adjust=False).mean().iloc[-1])
+    ma20 = float(closes.iloc[-20:].mean())
+    is_bull = (p >= ema8) and (ema8 >= ema20) and (p >= ma20)
+
+    er20 = calc_er(arr, ER_WINDOW)
+    wls15, r2_15 = calc_wls_score(arr, WLS_WINDOW)
+    score = wls15 * (0.5 + er20)
+
+    qdii_blocked = False
+    qdii_note = ""
+    if code in QDII_CODES:
+        limit = QDII_PREMIUM_LIMITS.get(code, QDII_PREMIUM_LIMIT)
+        if premium_pct is not None and math.isfinite(premium_pct):
+            if premium_pct > limit:
+                qdii_blocked = True
+                qdii_note = f"溢价{premium_pct:+.1f}%>上限{limit:.0f}%"
+            else:
+                qdii_note = f"溢价{premium_pct:+.1f}%/上限{limit:.0f}%"
+        else:
+            qdii_note = "IOPV暂不可用"
+
+    eligible = is_bull and (er20 >= ER_FLOOR) and (score > 0.0) and (not qdii_blocked)
+    if eligible:
+        status = "入选候选"
+    elif qdii_blocked:
+        status = f"高溢价拦截({premium_pct:+.1f}%)"
+    elif not is_bull:
+        status = "非多头"
+    elif er20 < ER_FLOOR:
+        status = f"ER不足({er20:.2f})"
+    else:
+        status = f"斜率转负({wls15*100:+.2f}%)"
+
+    return {
+        "code": code,
+        "name": ASSET_NAMES.get(code, code),
+        "valid": True,
+        "eligible": eligible,
+        "price": p,
+        "is_bull": is_bull,
+        "er20": er20,
+        "wls15": wls15,
+        "r2_15": r2_15,
+        "score": score,
+        "premium_pct": premium_pct,
+        "qdii_note": qdii_note,
+        "status": status,
+    }
+
+
+def build_stage_desc(target_weights: Dict[str, float], picked_codes: List[str], gold_shield: bool, k_slots: int) -> str:
+    if len(picked_codes) == k_slots and picked_codes:
+        picks = " + ".join(f"{c} {ASSET_NAMES.get(c, c)}" for c in picked_codes)
+        return f"🚀 {'单槽100%' if k_slots == 1 else f'{k_slots}槽等权'}进攻 ({picks})"
+    if picked_codes:
+        picks = " + ".join(f"{c} {ASSET_NAMES.get(c, c)}" for c in picked_codes)
+        shield_tag = "农行盾" if gold_shield else "黄金+农行防守"
+        return f"⚖️ 半仓进攻+半仓防守 ({picks} | {shield_tag})"
+    if gold_shield:
+        return "🛡️ 黄金破位盾 (100% 农业银行避险)"
+    return "🛡️ 空仓防守态 (50% 黄金ETF + 50% 农业银行)"
+
+
+def compute_decision(
+    dfs: Dict[str, pd.DataFrame],
+    premiums: Optional[Dict[str, Optional[float]]] = None,
+    k_slots: int = DEFAULT_SLOTS,
+    prev_gold_cooldown: int = 0,
+) -> dict:
+    premiums = premiums or {}
+    evaluations = []
+    warnings_list: List[str] = []
+
+    for code in ATTACK_POOL:
+        ev = evaluate_single_asset(code, dfs.get(code, pd.DataFrame()), premium_pct=premiums.get(code))
+        evaluations.append(ev)
+        if not ev["valid"]:
+            warnings_list.append(f"{code} {ev['name']}: {ev['status']}")
+        elif code in QDII_CODES and ev["qdii_note"] == "IOPV暂不可用":
+            warnings_list.append(f"{code} {ev['name']}: IOPV暂不可用(已放行，请人工核查场内溢价)")
+
+    k = max(1, int(k_slots))
+    eligible_list = sorted([e for e in evaluations if e["eligible"]], key=lambda x: x["score"], reverse=True)
+    picked = eligible_list[:k]
+
+    raw_weights: Dict[str, float] = {}
+    slot_w = 100.0 / float(k)
+    for e in picked:
+        raw_weights[e["code"]] = slot_w
+
+    gold_shield, next_cooldown, shield_desc = update_gold_shield(
+        dfs.get(DEFENSE_GOLD, pd.DataFrame()), prev_cooldown=prev_gold_cooldown
+    )
+
+    def_budget = max(0.0, 100.0 - sum(raw_weights.values()))
+    if def_budget > 0.05:
+        if gold_shield:
+            raw_weights[DEFENSE_BANK] = raw_weights.get(DEFENSE_BANK, 0.0) + def_budget
+        else:
+            raw_weights[DEFENSE_GOLD] = raw_weights.get(DEFENSE_GOLD, 0.0) + def_budget * 0.5
+            raw_weights[DEFENSE_BANK] = raw_weights.get(DEFENSE_BANK, 0.0) + def_budget * 0.5
+
+    target_weights = normalize_weights_100(raw_weights)
+    picked_codes = [e["code"] for e in picked]
+    ranked = sorted(evaluations, key=lambda x: (x["eligible"], x["valid"], x.get("score", -999.0)), reverse=True)
+    stage_desc = build_stage_desc(target_weights, picked_codes, gold_shield, k)
+
+    return {
+        "status": "SUCCESS",
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "k_slots": k,
+        "target_weights": target_weights,
+        "picked_codes": picked_codes,
+        "stage_desc": stage_desc,
+        "gold_shield": gold_shield,
+        "next_gold_cooldown": next_cooldown,
+        "shield_desc": shield_desc,
+        "ranked": ranked,
+        "warnings": warnings_list,
+    }
+
+
+def compute_lot_orders(target_weights: Dict[str, float], prices: Dict[str, float], total_cash: float) -> Tuple[List[dict], float]:
+    """按 100 股整手换算真实下单建议，返回 (orders, remaining_cash)。"""
+    orders = []
+    spent = 0.0
+    for code, w_pct in sorted(target_weights.items(), key=lambda x: -x[1]):
+        px = float(prices.get(code, 0.0) or 0.0)
+        budget = total_cash * (w_pct / 100.0)
+        if px <= 0:
+            orders.append(
+                {"code": code, "name": ASSET_NAMES.get(code, code), "w_pct": w_pct, "price": 0.0, "lots": 0, "shares": 0, "est_amt": 0.0}
+            )
+            continue
+        lot_cost = px * 100.0
+        lots = int(budget // lot_cost)
+        est_amt = lots * lot_cost
+        spent += est_amt
+        orders.append(
+            {
+                "code": code,
+                "name": ASSET_NAMES.get(code, code),
+                "w_pct": w_pct,
+                "price": px,
+                "lots": lots,
+                "shares": lots * 100,
+                "est_amt": est_amt,
+            }
+        )
+    return orders, max(0.0, total_cash - spent)
+
+
+# ============================ 行情与状态存储 ============================
+def make_session() -> requests.Session:
+    sess = requests.Session()
+    sess.trust_env = False
+    sess.headers.update(
+        {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://finance.sina.com.cn/"}
+    )
+    return sess
+
+
+def fetch_kline_dual_source(code: str, sess: requests.Session, count: int = 80) -> pd.DataFrame:
+    m = get_market_prefix(code)
+    sina_url = (
+        f"https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+        f"CN_MarketData.getKLineData?symbol={m}{code}&scale=240&ma=no&datalen={count}"
+    )
+    for _ in range(2):
         try:
-            resp = self.session.get(sina_url, timeout=5)
-            if resp.status_code == 200:
-                data = resp.json()
-                if isinstance(data, list) and len(data) > 0:
-                    records = []
-                    for item in data:
-                        records.append({
-                            'date': str(item.get('day')),
-                            'open': float(item.get('open', 0)),
-                            'close': float(item.get('close', 0)),
-                            'high': float(item.get('high', 0)),
-                            'low': float(item.get('low', 0)),
-                            'volume': float(item.get('volume', 0))
-                        })
-                    df = pd.DataFrame(records)
-                    if not df.empty:
-                        df['date'] = pd.to_datetime(df['date'])
-                        df = df.sort_values('date').reset_index(drop=True)
-                        return df
+            data = sess.get(sina_url, timeout=6).json()
+            if isinstance(data, list) and data:
+                return pd.DataFrame(
+                    [
+                        {
+                            "date": str(x["day"]),
+                            "open": float(x["open"]),
+                            "close": float(x["close"]),
+                            "high": float(x["high"]),
+                            "low": float(x["low"]),
+                            "volume": float(x.get("volume", 0.0)),
+                        }
+                        for x in data
+                    ]
+                ).sort_values("date").reset_index(drop=True)
         except Exception:
-            pass
+            time.sleep(0.2)
 
-        # 2. 备用通道：腾讯财经前复权K线接口
-        tx_url = f"http://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={market}{code},day,,,{count},qfq"
-        for attempt in range(2):
-            try:
-                res = self.session.get(tx_url, timeout=5).json()
-                raw = res.get('data', {}).get(f"{market}{code}", {})
-                k_data = raw.get('qfqday') or raw.get('day', [])
-                records = []
-                for item in k_data:
-                    records.append({
-                        'date': str(item[0]),
-                        'open': float(item[1]),
-                        'close': float(item[2]),
-                        'high': float(item[3]),
-                        'low': float(item[4]),
-                        'volume': float(item[5]) if len(item) > 5 else 0.0
-                    })
-                df = pd.DataFrame(records)
-                if not df.empty:
-                    df['date'] = pd.to_datetime(df['date'])
-                    df = df.sort_values('date').reset_index(drop=True)
-                    return df
-            except Exception:
-                time.sleep(0.3)
-        print(f"[!] 标的 {code} K线双通道拉取异常，将启用实时降级保护")
-        return pd.DataFrame()
-
-    def fetch_realtime_quote(self, code: str) -> dict:
-        """拉取腾讯实时行情 (含自动重试机制与全量高开低收字段)"""
-        market = 'sh' if code.startswith(('51', '52', '56', '58', '60', '68', '50')) else 'sz'
-        url = f"http://qt.gtimg.cn/q={market}{code}"
-        for attempt in range(3):
-            try:
-                resp = self.session.get(url, timeout=5)
-                text = resp.text
-                if not text or '=' not in text:
-                    continue
-                parts = text.split('="')[1].split('~')
-                if len(parts) > 32:
-                    name = parts[1]
-                    price = float(parts[3]) if parts[3] else 0.0
-                    prev_close = float(parts[4]) if parts[4] else 0.0
-                    open_p = float(parts[5]) if len(parts) > 5 and parts[5] else price
-                    vol = float(parts[6]) if len(parts) > 6 and parts[6] else 0.0
-                    high_p = float(parts[33]) if len(parts) > 33 and parts[33] else max(price, open_p)
-                    low_p = float(parts[34]) if len(parts) > 34 and parts[34] else min(price, open_p)
-                    amt = float(parts[37]) * 10000.0 if len(parts) > 37 and parts[37] else (vol * price * 100.0)
-                    chg = float(parts[32]) if len(parts) > 32 and parts[32] else ((price / prev_close - 1) * 100 if prev_close > 0 else 0.0)
-                    open_chg = round((open_p / prev_close - 1) * 100, 2) if prev_close > 0 and open_p > 0 else 0.0
-                    return {
-                        'code': code,
-                        'name': name,
-                        'price': price,
-                        'prev_close': prev_close,
-                        'open_price': open_p,
-                        'high_price': high_p,
-                        'low_price': low_p,
-                        'volume': vol,
-                        'amount': amt,
-                        'open_change_pct': open_chg,
-                        'change_pct': round(chg, 2)
+    tx_url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={m}{code},day,,,{count},qfq"
+    try:
+        res = sess.get(tx_url, timeout=6).json()
+        raw = res.get("data", {}).get(f"{m}{code}", {})
+        k_data = raw.get("qfqday") or raw.get("day", [])
+        if k_data:
+            return pd.DataFrame(
+                [
+                    {
+                        "date": str(x[0]),
+                        "open": float(x[1]),
+                        "close": float(x[2]),
+                        "high": float(x[3]),
+                        "low": float(x[4]),
+                        "volume": float(x[5]) if len(x) > 5 else 0.0,
                     }
-            except Exception as e:
-                if attempt < 2:
-                    time.sleep(0.5)
-                else:
-                    print(f"[!] 获取实时行情失败 {code}: {e}")
-        return {
-            'code': code,
-            'name': ASSET_NAMES.get(code, code),
-            'price': 0.0,
-            'prev_close': 0.0,
-            'open_price': 0.0,
-            'high_price': 0.0,
-            'low_price': 0.0,
-            'volume': 0.0,
-            'amount': 0.0,
-            'open_change_pct': 0.0,
-            'change_pct': 0.0
-        }
+                    for x in k_data
+                ]
+            ).sort_values("date").reset_index(drop=True)
+    except Exception:
+        pass
+    return pd.DataFrame()
 
-    def evaluate_asset(self, df_k: pd.DataFrame) -> dict:
-        """计算单个资产的多维时空动量与趋势指标"""
-        if len(df_k) < 22:
-            return {'valid': False}
 
-        closes = df_k['close']
-        highs = df_k['high']
-        lows = df_k['low']
-        volumes = df_k['volume']
-        p = closes.iloc[-1]
+def fetch_batch_quotes(codes: List[str], sess: requests.Session) -> Tuple[Dict[str, dict], Dict[str, Optional[float]]]:
+    quotes: Dict[str, dict] = {}
+    premiums: Dict[str, Optional[float]] = {}
+    q_syms = ",".join(f"{get_market_prefix(c)}{c}" for c in codes)
+    try:
+        resp = sess.get(f"http://qt.gtimg.cn/q={q_syms}", timeout=6)
+        resp.encoding = "gbk"
+        for line in resp.text.strip().splitlines():
+            if '="' not in line:
+                continue
+            p = line.split('="')[1].split("~")
+            if len(p) < 35:
+                continue
+            code = str(p[2]).strip()
+            price = float(p[3]) if p[3] else 0.0
+            open_p = float(p[5]) if p[5] else price
+            vol = float(p[6]) if p[6] else 0.0
+            high_p = float(p[33]) if p[33] else max(price, open_p)
+            low_p = float(p[34]) if p[34] else min(price, open_p)
+            quotes[code] = {"price": price, "open_price": open_p, "high_price": high_p, "low_price": low_p, "volume": vol}
+            prem: Optional[float] = None
+            if code in QDII_CODES and price > 0 and len(p) > 78:
+                # 优先用官方 IOPV(f78) 现算，与同花顺 iFinD 一致
+                try:
+                    iopv = float(p[78])
+                    if 0.2 * price <= iopv <= 3.0 * price:
+                        prem = (price / iopv - 1.0) * 100.0
+                except Exception:
+                    prem = None
+                if prem is None:
+                    try:
+                        f77 = float(p[77])
+                        if -40.0 <= f77 <= 100.0:
+                            prem = f77
+                    except Exception:
+                        prem = None
+            premiums[code] = prem
+    except Exception:
+        pass
+    return quotes, premiums
 
-        # 3日/8日/20日 敏感动量
-        r3 = (p / closes.iloc[-3] - 1.0) * 100.0 if len(closes) >= 4 else 0.0
-        r8 = (p / closes.iloc[-8] - 1.0) * 100.0 if len(closes) >= 9 else 0.0
-        r20 = (p / closes.iloc[-20] - 1.0) * 100.0 if len(closes) >= 21 else 0.0
-        raw_score = 0.30 * r3 + 0.40 * r8 + 0.30 * r20
 
-        # 量能加速
-        v5 = volumes.iloc[-5:].mean()
-        v20 = volumes.iloc[-20:].mean()
-        v_ratio = (v5 / v20) if v20 > 0 else 1.0
-        vol_boost = 1.15 if v_ratio >= self.vol_boost_thresh else (0.85 if v_ratio < 0.75 else 1.0)
-        final_score = raw_score * vol_boost
+def load_state(path: str = STATE_FILE) -> dict:
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
 
-        ema8 = closes.ewm(span=8, adjust=False).mean().iloc[-1]
-        ema20 = closes.ewm(span=20, adjust=False).mean().iloc[-1]
-        ma20 = closes.iloc[-20:].mean()
-        ma60 = closes.iloc[-60:].mean() if len(closes) >= 60 else ma20
 
-        is_trend_bull = (p >= ema8) and (ema8 >= ema20) and (p >= ma20)
-        pulse = (r3 >= 2.5) and (v_ratio >= 1.0)
+def save_state(state_data: dict, path: str = STATE_FILE) -> None:
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(state_data, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 
-        tr = pd.concat([
-            highs - lows,
-            (highs - closes.shift(1)).abs(),
-            (lows - closes.shift(1)).abs()
-        ], axis=1).max(axis=1)
-        atr_14 = tr.iloc[-14:].mean()
-        atr_pct = (atr_14 / p) if p > 0 else 0.05
 
-        return {
-            'valid': True,
-            'score': final_score,
-            'is_bull': (is_trend_bull or pulse),
-            'price': p,
-            'ema8': ema8,
-            'ema20': ema20,
-            'ma20': ma20,
-            'ma60': ma60,
-            'atr_pct': atr_pct,
-            'r3': r3,
-            'r8': r8,
-            'r20': r20,
-            'v_ratio': v_ratio
-        }
+def load_cooldown_state(path: str = STATE_FILE) -> Tuple[int, str]:
+    data = load_state(path)
+    cd = max(0, int(data.get("gold_cooldown", 0) or 0))
+    last_dt = str(data.get("cooldown_date") or data.get("last_date") or "")
+    return cd, last_dt
+
+
+def save_cooldown_state(cooldown: int, date_str: str, path: str = STATE_FILE) -> None:
+    data = load_state(path)
+    data["gold_cooldown"] = int(cooldown)
+    data["cooldown_date"] = date_str
+    data["last_date"] = date_str
+    save_state(data, path)
+
+
+def format_report(decision: dict, prices: Dict[str, float], total_cash: float = 50000.0) -> str:
+    mode_tag = "单槽100%" if decision["k_slots"] == 1 else f"{decision['k_slots']}槽等权"
+    now_h = datetime.now().hour
+    period_desc = "早盘 09:26 集合竞价速查 (⚠️观察窗口·14:48最终定型)" if now_h < 12 else "尾盘 14:48 最终实操定型"
+    lines = [
+        f"👑 **科创-银行轮动 · 极简 D 版 ({mode_tag})**",
+        f"⏱ `{decision['timestamp']}` | {period_desc}",
+        f"⚔️ 核心 9 矛 + 2 防守 | `WLS15×(0.5+ER20)` | `ER≥{ER_FLOOR:.2f}`",
+        f"🛡 黄金破位盾：{decision['shield_desc']}",
+        "",
+        f"**📌 今日目标仓位与整手参考（本金 `{total_cash:,.0f}` 元）**",
+    ]
+    orders, rem = compute_lot_orders(decision["target_weights"], prices, total_cash)
+    for o in orders:
+        lines.append(
+            f"• `{o['code']}` **{o['name']}**：**`{o['w_pct']:.1f}%`** "
+            f"| 现价 `{o['price']:.3f}` → 约 **`{o['shares']} 股`**（`{o['lots']} 手`，约 `{o['est_amt']:,.0f} 元`）"
+        )
+    lines.append(f"• 预计剩余零头现金：`{rem:,.0f} 元`")
+
+    lines.append("")
+    lines.append("**📊 核心 9 矛实时打分榜**")
+    for ev in decision["ranked"]:
+        if not ev["valid"]:
+            lines.append(f"• `{ev['code']}` {ev['name']} | ⚠️ {ev['status']}")
+            continue
+        note = f" | {ev['qdii_note']}" if ev["qdii_note"] else ""
+        lines.append(
+            f"• `{ev['code']}` {ev['name']} | 综合 `{ev['score']*100:+6.2f}%` "
+            f"(年化 `{ev['wls15']*100:+6.2f}%` · ER `{ev['er20']:.3f}`{note}) | {ev['status']}"
+        )
+
+    if decision["warnings"]:
+        lines.append("")
+        lines.append("**⚠️ 运行告警**")
+        for w in decision["warnings"]:
+            lines.append(f"• {w}")
+
+    return "\n".join(lines)
+
+
+# ============================ 统一兼容推送类 ============================
+class StarBankOmniV59Notifier:
+    """兼容原 V5.9 外部调用接口的极简 D 版执行器。"""
+
+    def __init__(self, webhook_url: Optional[str] = None, slots: int = DEFAULT_SLOTS, cash: float = 50000.0):
+        self.webhook_url = (webhook_url or CHINEXT_BANK_WEBHOOK).strip()
+        self.slots = max(1, int(slots))
+        self.cash = float(cash)
+        self.session = make_session()
+        self.cache_path = CACHE_FILE
+        self.state_path = STATE_FILE
+        self._last_prices: Dict[str, float] = {}
 
     def calculate_strategy_signal(self, persist: bool = True) -> dict:
-        """执行 👑 V5.8 Apex-Master 终极信号决策"""
-        raw_dfs = {}
-        quotes = {}
-        for c in ALL_CODES:
-            df_k = self.fetch_history_kline(c)
-            if not df_k.empty:
-                raw_dfs[c] = df_k
-            q = self.fetch_realtime_quote(c)
-            quotes[c] = q
-
-        # 👑【核心升级：零时滞动态烛线热缝合 (彻底消灭 T-1 滞后 · 盘前防重影硬守卫)】
-        today_str = datetime.now().strftime('%Y-%m-%d')
         now_dt = datetime.now()
-        can_append_today = (now_dt.hour > 9 or (now_dt.hour == 9 and now_dt.minute >= 15))
-        for c in ALL_CODES:
-            if c in raw_dfs and not raw_dfs[c].empty:
-                q = quotes.get(c, {})
-                q_price = q.get('price', 0.0)
-                if q_price > 0:
-                    df = raw_dfs[c].copy()
-                    last_date_str = str(df['date'].iloc[-1])[:10]
-                    if last_date_str < today_str and can_append_today:
-                        prev_close = q.get('prev_close', df['close'].iloc[-1])
-                        open_p = q.get('open_price', q_price)
-                        high_p = max(q.get('high_price', q_price), open_p, q_price, prev_close)
-                        low_p = min(q.get('low_price', q_price), open_p, q_price, prev_close)
-                        vol = q.get('volume', 0.0)
-                        today_row = pd.DataFrame([{
-                            'date': pd.to_datetime(today_str),
-                            'open': open_p,
-                            'close': q_price,
-                            'high': high_p,
-                            'low': low_p,
-                            'volume': vol
-                        }])
-                        raw_dfs[c] = pd.concat([df, today_row], ignore_index=True)
-                    elif last_date_str == today_str:
-                        raw_dfs[c].loc[raw_dfs[c].index[-1], 'close'] = q_price
-                        if 'high' in raw_dfs[c].columns:
-                            raw_dfs[c].loc[raw_dfs[c].index[-1], 'high'] = max(raw_dfs[c].loc[raw_dfs[c].index[-1], 'high'], q_price)
-                        if 'low' in raw_dfs[c].columns:
-                            raw_dfs[c].loc[raw_dfs[c].index[-1], 'low'] = min(raw_dfs[c].loc[raw_dfs[c].index[-1], 'low'], q_price)
+        today_str = now_dt.strftime("%Y-%m-%d")
+        quotes, premiums = fetch_batch_quotes(ALL_CODES, self.session)
 
-        # 0. 计算 1000/300 大小盘风格剪刀差宏观雷达
-        scissors_info = {
-            'ok': True, 'scissors_val': 0.0, 'ratio_now': 0.0,
-            'ratio_ma20': 0.0, 'status_str': '🟢 正常均衡状态'
-        }
-        csi1000_code = '159680' if '159680' in raw_dfs else ('159845' if '159845' in raw_dfs else '512100')
-        if csi1000_code in raw_dfs and '510300' in raw_dfs:
-            df_1000 = raw_dfs[csi1000_code]['close']
-            df_300 = raw_dfs['510300']['close']
-            if len(df_1000) >= 22 and len(df_300) >= 22:
-                r20_1000 = (df_1000.iloc[-1] / df_1000.iloc[-20] - 1.0) * 100.0
-                r20_300 = (df_300.iloc[-1] / df_300.iloc[-20] - 1.0) * 100.0
-                scissors_val = r20_1000 - r20_300
-                ratio_series = df_1000 / df_300
-                ratio_now = ratio_series.iloc[-1]
-                ratio_ma20 = ratio_series.iloc[-20:].mean()
-                scissors_ok = not (ratio_now < ratio_ma20 and scissors_val < -1.5)
+        dfs: Dict[str, pd.DataFrame] = {}
+        prices: Dict[str, float] = {}
+        for code in ALL_CODES:
+            df = fetch_kline_dual_source(code, self.session, count=80)
+            if not df.empty:
+                df = stitch_realtime_bar(df, quotes.get(code), now_dt)
+                prices[code] = float(df["close"].iloc[-1])
+            elif quotes.get(code):
+                prices[code] = float(quotes[code]["price"])
+            dfs[code] = df
+        self._last_prices = prices
 
-                if scissors_ok:
-                    status_str = f"🟢 小盘成长占优 (1000/300 动量差: `{scissors_val:+.2f}%` · 比价站上MA20)"
-                else:
-                    status_str = f"🛡️ 大盘避险占优 (1000/300 动量差: `{scissors_val:+.2f}%` · 智能隔离小盘伪突破)"
-
-                scissors_info = {
-                    'ok': scissors_ok,
-                    'scissors_val': scissors_val,
-                    'ratio_now': ratio_now,
-                    'ratio_ma20': ratio_ma20,
-                    'status_str': status_str
-                }
-
-        # 1. 扫描全域进攻池 9 大标的 (含 513310)
-        candidates = []
-        for code in self.attack_pool:
-            if code not in raw_dfs or raw_dfs[code].empty:
-                continue
-            # 若剪刀差处于逆风压制期，临时屏蔽 1000 防止诱多
-            if code in ('159680', '159845', '512100') and not scissors_info['ok']:
-                continue
-
-            info = self.evaluate_asset(raw_dfs[code])
-            if info['valid'] and info['is_bull'] and info['score'] > 0.0:
-                info['code'] = code
-                info['name'] = ASSET_NAMES.get(code, code)
-                # 顺风放量共振时给予 1.25x 动量加速
-                if code in ('159680', '159845', '512100') and scissors_info['ok'] and scissors_info['scissors_val'] > 1.5:
-                    info['score'] *= 1.25
-                    info['reason'] = info.get('reason', '') + ' [👑国家队期现共振 1.25x]'
-                candidates.append(info)
-
-        candidates.sort(key=lambda x: x['score'], reverse=True)
-
-        # 2. 读取持久化状态与 ATR 动态吊灯 + MAE 早期快速止损风控
-        state = {}
-        if os.path.exists(self.state_path):
-            try:
-                with open(self.state_path, 'r', encoding='utf-8') as f:
-                    state = json.load(f)
-            except Exception:
-                state = {}
-
-        loss_from_entry = 0.0
-        signal_drop = 0.0
-        stop_thresh = 0.05
-        mae_triggered = False
-        is_stopped = False
-
-        if candidates:
-            lead = candidates[0]
-            lead_code = lead['code']
-            lead_p = lead['price']
-
-            # 动态最高价与建仓价追踪
-            highest = state.get(f'peak_{lead_code}', lead_p)
-            if lead_p > highest:
-                highest = lead_p
-
-            entry_p = state.get(f'entry_{lead_code}', lead_p)
-            loss_from_entry = (lead_p / entry_p - 1.0) if entry_p > 0 else 0.0
-
-            stop_thresh = max(0.040, min(0.070, lead['atr_pct'] * self.atr_multiplier))
-            signal_drop = (lead_p / highest - 1.0) if highest > 0 else 0.0
-
-            # 止损判断：ATR 动态吊灯 OR MAE 早期失效断路
-            if signal_drop < -stop_thresh:
-                is_stopped = True
-                stage_desc = f"🛡️ 触发 ATR 动态吊灯跳车 (距离峰值回撤 {signal_drop*100:.2f}% · 保护红线 {-stop_thresh*100:.2f}%)"
-            elif loss_from_entry < -0.038 and lead_p < lead['ema8']:
-                is_stopped = True
-                mae_triggered = True
-                stage_desc = f"⚡ 触发 MAE 早期失效断路 (浮亏 {loss_from_entry*100:.2f}% 且跌破 EMA8 短期线 · 果断止损)"
-
-            if is_stopped:
-                stage_exp = 0.00
-                exec_code = None
-            else:
-                exec_code = lead_code
-                macro_score = 0.0
-                if lead_p > lead['ma20']: macro_score += 25.0
-                if lead_p > lead['ma60']: macro_score += 25.0
-                if lead['ema8'] > lead['ema20']: macro_score += 25.0
-                if lead_p > lead['ema8']: macro_score += 25.0
-
-                if len(candidates) >= 2 and lead['score'] > 2.5:
-                    stage_exp = 1.00
-                    stage_desc = f"🌟 多头全域共振顶格 (100% 进攻 · 领涨: {lead['name']})"
-                elif macro_score >= 75.0:
-                    stage_exp = 1.00
-                    stage_desc = f"🌟 超级顺风主升 (100% 进攻 · 宏观: {macro_score:.0f}分)"
-                elif macro_score >= 50.0:
-                    stage_exp = 0.70
-                    stage_desc = f"🟡 震荡偏强态 (70% 进攻 + 30% 防御减震)"
-                elif macro_score >= 25.0:
-                    stage_exp = 0.35
-                    stage_desc = f"🟠 弱势试探态 (35% 进攻 + 65% 防御试仓)"
-                else:
-                    stage_exp = 0.00
-                    stage_desc = f"🔴 弱势防守态 (0% 权益敞口)"
-        else:
-            stage_exp = 0.00
-            exec_code = None
-            stage_desc = "🛡️ 空仓防守态 (进攻池无有效多头信号 · 100% 避险配置)"
-
-        # 3. 防守端纯化升级：彻底锁定 518880 现货黄金 + 招行量能二次验证
-        selected_gold = '518880'  # 纯化锁定现货黄金，彻底拔除 517520 踩雷风险
-        gold_in_crunch = False
-        if '518880' in raw_dfs and len(raw_dfs['518880']) >= 22:
-            g_df = raw_dfs['518880']
-            g_closes = g_df['close']
-            g_p = g_closes.iloc[-1]
-            g_ma20 = g_closes.iloc[-20:].mean()
-            g_r5 = (g_p / g_closes.iloc[-5] - 1.0) * 100.0
-            if stage_exp == 0.0 and g_p < g_ma20 and g_r5 < -2.5:
-                gold_in_crunch = True
-
-        selected_bank = '601288'  # 默认农业银行基石
-        if '600036' in raw_dfs and '601288' in raw_dfs:
-            cmb_df = raw_dfs['600036']
-            abc_df = raw_dfs['601288']
-            if len(cmb_df) >= 20 and len(abc_df) >= 20:
-                cmb_closes = cmb_df['close']
-                abc_closes = abc_df['close']
-                cmb_r20 = (cmb_closes.iloc[-1] / cmb_closes.iloc[-20] - 1.0) * 100.0
-                abc_r20 = (abc_closes.iloc[-1] / abc_closes.iloc[-20] - 1.0) * 100.0
-
-                # 招行二次选拔量能验证：不仅动量超额 > 3.5%，还必须成交量放大 > 1.1x MA20
-                cmb_vols = cmb_df['volume'] if 'volume' in cmb_df.columns else pd.Series([1] * len(cmb_df))
-                v_ok = cmb_vols.iloc[-1] > cmb_vols.iloc[-20:].mean() * 1.10
-                if cmb_r20 > abc_r20 + 3.5 and cmb_closes.iloc[-1] > cmb_closes.iloc[-20:].mean() and v_ok:
-                    selected_bank = '600036'
-
-        # 4. MOMENT 极端断路器保护
-        if exec_code and exec_code in raw_dfs:
-            lead_df = raw_dfs[exec_code]
-            if len(lead_df) >= 20:
-                p_chg = lead_df['close'].pct_change().iloc[-1]
-                vols = lead_df['volume'] if 'volume' in lead_df.columns else pd.Series([1] * len(lead_df))
-                v_ratio = vols.iloc[-1] / (vols.iloc[-20:].mean() + 1e-6)
-                if p_chg < -0.045 and v_ratio > 2.2:
-                    exec_code = None
-                    stage_exp = 0.00
-                    gold_in_crunch = True
-                    selected_bank = '601288'
-                    stage_desc = "🟣 触发 MOMENT 极端断路保护 (单日暴跌且放量 >2.2x · 紧急100%避险农行)"
-
-        # 5. 计算最终目标资产权重
-        target_weights = {}
-        w_growth = stage_exp
-        w_def = 1.0 - stage_exp
-
-        if w_growth > 0 and exec_code:
-            target_weights[exec_code] = round(w_growth * 100.0, 1)
-
-        if w_def > 0:
-            if gold_in_crunch:
-                target_weights[selected_bank] = round(w_def * 100.0, 1)
-            else:
-                target_weights[selected_gold] = round(w_def * 50.0, 1)
-                target_weights[selected_bank] = round(w_def * 50.0, 1)
-
-        # 6. 持久化状态
-        state_to_save = {
-            'last_update': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            'stage_desc': stage_desc,
-            'exec_code': exec_code,
-            'target_weights': target_weights
-        }
-        if exec_code:
-            state_to_save[f'peak_{exec_code}'] = highest
-            if f'entry_{exec_code}' not in state:
-                state_to_save[f'entry_{exec_code}'] = lead_p
-            else:
-                state_to_save[f'entry_{exec_code}'] = state[f'entry_{exec_code}']
+        prev_cd, last_dt = load_cooldown_state(self.state_path)
+        # 同一交易日早盘/尾盘重复计算时不重复扣减冷却天数
+        effective_prev_cd = prev_cd if last_dt != today_str else max(0, prev_cd)
+        decision = compute_decision(dfs, premiums=premiums, k_slots=self.slots, prev_gold_cooldown=effective_prev_cd)
+        decision["prices"] = prices
+        assert abs(sum(decision["target_weights"].values()) - 100.0) < 1e-6
 
         if persist:
-            try:
-                with open(self.state_path, 'w', encoding='utf-8') as f:
-                    json.dump(state_to_save, f, ensure_ascii=False, indent=2)
-            except Exception:
-                pass
+            state = load_state(self.state_path)
+            state.update(
+                {
+                    "last_update": decision["timestamp"],
+                    "stage_desc": decision["stage_desc"],
+                    "exec_code": decision["picked_codes"][0] if decision["picked_codes"] else DEFENSE_BANK,
+                    "target_weights": decision["target_weights"],
+                }
+            )
+            if last_dt != today_str or decision["gold_shield"]:
+                state["gold_cooldown"] = int(decision["next_gold_cooldown"])
+                state["cooldown_date"] = today_str
+                state["last_date"] = today_str
+            save_state(state, self.state_path)
 
-        return {
-            'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            'candidates': candidates,
-            'exec_code': exec_code,
-            'stage_exp': stage_exp,
-            'stage_desc': stage_desc,
-            'target_weights': target_weights,
-            'scissors_info': scissors_info,
-            'quotes': quotes,
-            'stop_info': {
-                'stop_thresh_pct': stop_thresh * 100.0,
-                'signal_drop_pct': signal_drop * 100.0,
-                'loss_from_entry_pct': loss_from_entry * 100.0,
-                'mae_triggered': mae_triggered
-            },
-            'def_assets': {
-                'gold': selected_gold,
-                'bank': selected_bank,
-                'gold_in_crunch': gold_in_crunch
-            }
-        }
+        return decision
 
     def format_markdown_card(self, decision: dict) -> str:
-        """生成高质感企业微信 Markdown 推送卡片"""
-        ts = decision['timestamp']
-        stage_desc = decision['stage_desc']
-        exec_code = decision['exec_code']
-        stage_exp = decision['stage_exp']
-        target_weights = decision['target_weights']
-        scissors = decision['scissors_info']
-        quotes = decision['quotes']
-        candidates = decision['candidates']
-        stop_info = decision['stop_info']
-        def_assets = decision['def_assets']
-
-        is_morning = datetime.now().hour < 12
-        time_mode_desc = "(集合竞价撮合完毕 · 距连续竞价还有 4 分钟)" if is_morning else "(尾盘 14:48 黄金决策时钟)"
-        title_prefix = "🌅【科创-银行轮动 · V5.9】早盘 09:26 态势哨兵 (⚠️仅供观察·严禁抢跑)" if is_morning else "👑【科创-银行轮动 · V5.9 Apex-Master】尾盘 14:48 最终实操指令卡"
-
-        # 针对早盘提取主要持仓或第一攻击标的的开盘水温
-        primary_code = list(target_weights.keys())[0] if target_weights else '588170'
-        primary_name = ASSET_NAMES.get(primary_code, primary_code)
-        q_p = quotes.get(primary_code, {})
-        p_chg = q_p.get('change_pct', 0.0)
-
-        tag_1, tag_2, tag_3 = "", "", ""
-        if p_chg >= 3.5:
-            tag_2 = " 🔥 **【👉 当前标的开盘触发】**"
-        elif p_chg >= 0.8:
-            tag_1 = " 🔥 **【👉 当前标的开盘触发】**"
-        else:
-            tag_3 = " 🔥 **【👉 当前标的开盘触发】**"
-
-        morning_guide = f"""#### 👑 【方案 B · ETF 集合竞价与开盘实操指引卡】
-> ⏰ **09:25 ~ 09:26 观察开盘涨幅与盘口形态** (目标标的【{primary_name} ({primary_code})】今开 {p_chg:+.2f}%):
->
-> • 🟢 **若高开 +1% ~ +3% (最理想 · 弱转强黄金买点)**{tag_1}：
-> 　 ➔ **09:24:45 ~ 09:30 直接以现价或高于现价挂单，锁定 09:25 开盘价或 09:30 开盘秒成交！**
->
-> • ⚠️ **若超高开 +4% 以上 (防诱多 · 谨防冲高回落)**{tag_2}：
-> 　 ➔ **09:30 先不买！等 09:35 ~ 09:45 股价回踩分时黄线 (VWAP) 缩量企稳时再行低吸！**
->
-> • 🟡 **若平开 / 低开 (低于预期 · 观察确认)**{tag_3}：
-> 　 ➔ **观察到 09:35，只要放量翻红站上分时均线即刻买入；若跌破 -2.5% 则暂缓调仓！**
->
-> 💡 *注：ETF 策略原则上于每日 14:48 执行正式换仓，早盘 09:26 推送为开盘态势与隔夜水温指引。*"""
-
-        guide_section = f"\n---\n{morning_guide}\n" if is_morning else ""
-
-        alloc_lines = []
-        table_lines = [
-            "> | 标的资产 (代码) | 目标权重 | 10万本金推荐买入 | 4万底座推荐买入 |",
-            "> | :--- | :--- | :--- | :--- |"
-        ]
-        for c, w in target_weights.items():
-            name = ASSET_NAMES.get(c, c)
-            q = quotes.get(c, {})
-            price = q.get('price', 0.0)
-            chg = q.get('change_pct', 0.0)
-            chg_str = f"+{chg:.2f}%" if chg >= 0 else f"{chg:.2f}%"
-
-            # 10万元资金计算
-            amt_10w = 100000.0 * (w / 100.0)
-            shares_10w = int(amt_10w / price / 100) * 100 if price > 0 else 0
-
-            # 4万元底座资金计算 (全天候 8 万资产中科创银行占 50%)
-            amt_4w = 40000.0 * (w / 100.0)
-            shares_4w = int(amt_4w / price / 100) * 100 if price > 0 else 0
-
-            alloc_lines.append(
-                f"> 🎯 **【买入/配比】{name} ({c})**：目标配比 **`{w:.0f}%`** (现价: ¥{price:.3f} | {chg_str})\n"
-                f"> 　• 💰 **10万元本金**: 买入 **`¥{amt_10w:,.0f} 元`** ➔ 挂单 **`{shares_10w:,} 股`** ({shares_10w//100}手)\n"
-                f"> 　• 🛡️ **4万元底座**: 买入 **`¥{amt_4w:,.0f} 元`** ➔ 挂单 **`{shares_4w:,} 股`** ({shares_4w//100}手)"
-            )
-            table_lines.append(
-                f"> | **{name}** (`{c}`) | `{w:.0f}%` | **{shares_10w:,}股** (¥{amt_10w:,.0f}) | **{shares_4w:,}股** (¥{amt_4w:,.0f}) |"
-            )
-
-        alloc_text = "\n>\n".join(alloc_lines) if alloc_lines else "> 🛡️ 暂无持仓配置"
-        table_text = "\n".join(table_lines)
-
-        cand_lines = []
-        for i, cd in enumerate(candidates[:5], 1):
-            code = cd['code']
-            name = cd['name']
-            score = cd['score']
-            r3 = cd.get('r3', 0.0)
-            r8 = cd.get('r8', 0.0)
-            r20 = cd.get('r20', 0.0)
-            if score > 4.0:
-                s_tag = "🚀 单边主升"
-            elif score > 2.0:
-                s_tag = "📈 稳步攀升"
-            elif score > 0:
-                s_tag = "📉 震荡蓄势"
-            else:
-                s_tag = "🔴 弱势下行"
-            cand_lines.append(f"> {i}. **{name} ({code})**: 动量分 `{score:.2f}` ({s_tag}) | 3/8/20日: `{r3:+.1f}%` / `{r8:+.1f}%` / `{r20:+.1f}%`")
-        cand_text = "\n".join(cand_lines) if cand_lines else "> 暂无多头达标标的"
-
-        card = f"""### {title_prefix}
-> ⏰ **时钟定型**: `{ts}` {time_mode_desc}
-> ⚔️ **长矛阵列**: **14大长矛全域池** (增设 `512170` 医疗 + `159992` 创新药 + `520880` 港股通创新药)
-> 🏛️ **宏观战况**: {scissors['status_str']}
-> 🚦 **状态判定**: **{stage_desc}**
-{guide_section}
----
-#### {'📊 【早盘模拟测算规模 (⚠️观察窗口·14:48最终定型)】' if is_morning else '🚦 【尾盘 14:48 最终实操买单与精确份额】'}
-{alloc_text}
-
----
-#### 📋 【资金规模速查挂单表 (按一手100股向下取整)】
-{table_text}
-
----
-#### 🛡️ 【风控与防守监控】
-> 🔍 **权益进攻敞口**: `{stage_exp * 100:.0f}%` | **防守避险比例**: `{(1.0 - stage_exp) * 100:.0f}%`
-> 🛡️ **黄金防守纯化**: `{ASSET_NAMES.get(def_assets['gold'], def_assets['gold'])} (518880)` {'(⚠️黄金避险转农行)' if def_assets['gold_in_crunch'] else '(正常对冲)'}
-> 🏦 **银行核心轮动**: `{ASSET_NAMES.get(def_assets['bank'], def_assets['bank'])} ({def_assets['bank']})` (量能加速验证)
-> 🛑 **ATR 动态吊灯红线**: `{-stop_info['stop_thresh_pct']:.2f}%` (当前距离峰值: `{stop_info['signal_drop_pct']:+.2f}%`)
-> ⚡ **MAE 早期失效断路**: `-3.80% 且破 EMA8` (持仓盈亏: `{stop_info['loss_from_entry_pct']:+.2f}%`)
-
----
-#### 🚀 【全域进攻标的动量梯队 (Top 5)】
-{cand_text}
-
-> 💡 *【天枢总指挥部量化工程总线 · 10年357.5万倍全域平铺王牌战功 (卡玛 22.36 👑)】*"""
-        return card
+        prices = decision.get("prices") or self._last_prices
+        return format_report(decision, prices, total_cash=self.cash)
 
     def send_wecom_notification(self, card_md: str) -> bool:
-        """优先通过飞书签名推送，未配置时回退企业微信 Webhook。"""
+        """优先通过 feishu_push_helper 推送飞书卡片，未配置时回退直接 Webhook / 企业微信。"""
         try:
             from feishu_push_helper import send_feishu_card
-            if send_feishu_card("chinext_bank", "🏦 科创-银行轮动策略决策报告", card_md, "科创-银行轮动"):
+
+            if send_feishu_card("chinext_bank", "🏦 科创-银行轮动 · 极简 D 版 (5万专属)", card_md, "科创-银行轮动"):
                 return True
         except Exception as e:
-            print(f"[!] 飞书推送异常: {e}")
+            print(f"[!] 飞书 helper 推送异常: {e}")
+
+        # 兜底：直接读取环境变量飞书 Webhook
+        feishu_wh = (os.environ.get("CHINEXT_BANK_FEISHU_WEBHOOK") or os.environ.get("FEISHU_WEBHOOK") or "").strip()
+        feishu_sec = (os.environ.get("CHINEXT_BANK_FEISHU_SECRET") or os.environ.get("FEISHU_SECRET") or "").strip()
+        if feishu_wh:
+            payload = {"msg_type": "text", "content": {"text": card_md}}
+            if feishu_sec:
+                ts = str(int(time.time()))
+                sign = base64.b64encode(
+                    hmac.new(f"{ts}\n{feishu_sec}".encode("utf-8"), b"", digestmod=hashlib.sha256).digest()
+                ).decode("utf-8")
+                payload["timestamp"] = ts
+                payload["sign"] = sign
+            try:
+                resp = self.session.post(feishu_wh, json=payload, timeout=10)
+                body = resp.json() if "application/json" in resp.headers.get("content-type", "") else {}
+                if resp.status_code == 200 and body.get("code", body.get("StatusCode", 0)) == 0:
+                    print("✅ 飞书直连推送成功！")
+                    return True
+            except Exception as e:
+                print(f"[!] 飞书直连推送异常: {e}")
 
         if not self.webhook_url or "YOUR_KEY" in self.webhook_url:
             print("[!] Webhook 未配置或无效，跳过推送")
             return False
 
-        payload = {
-            "msgtype": "markdown",
-            "markdown": {
-                "content": card_md
-            }
-        }
+        payload = {"msgtype": "markdown", "markdown": {"content": card_md}}
         try:
             resp = self.session.post(self.webhook_url, json=payload, timeout=10)
             res_json = resp.json()
             if res_json.get("errcode") == 0:
                 print("✅ 企业微信消息推送成功！")
                 return True
-            else:
-                print(f"[-] 推送失败: {res_json}")
-                return False
+            print(f"[-] 推送失败: {res_json}")
+            return False
         except Exception as e:
             print(f"[!] 推送网络异常: {e}")
             return False
 
     def run(self, send_push: bool = False, force_push: bool = False, dry_run: bool = False):
-        """主入口执行流程"""
         print("=" * 80)
-        print("👑 正在执行【科创-银行轮动 · V5.9 Apex-Master · 14大长矛全域直接平铺版】决策雷达...")
+        print("👑 正在执行【科创-银行轮动 · 极简 D 版 (5万元小资金专属)】决策雷达...")
         print("=" * 80)
 
-        is_morning = datetime.now().hour < 12
-        now_h, now_m = datetime.now().hour, datetime.now().minute
+        now_dt = datetime.now()
+        is_morning = now_dt.hour < 12
+        now_h, now_m = now_dt.hour, now_dt.minute
 
-        # 🛑 交易日休市熔断守卫：非交易日不运行、不计算、不推送
         is_force_trade = "--force-trade-day" in sys.argv or os.environ.get("FORCE_TRADE_DAY")
-        if not is_force_trade:
+        if not is_force_trade and not dry_run:
             try:
                 from trade_day_guard import is_trade_day
+
                 trading, reason = is_trade_day()
                 if not trading:
                     print(f"🛑 [科创-银行策略·休市熔断] 今日非 A 股交易日: {reason}，跳过计算与推送！")
@@ -712,14 +690,13 @@ class StarBankOmniV59Notifier:
             except Exception as e:
                 print(f"⚠️ [交易日守卫检测警告] {e}")
 
-        # 🛑 策略级时间窗口硬守卫：防范任何云端极端滞后排队唤醒误发
         is_force = force_push or "--force" in sys.argv or "-f" in sys.argv or dry_run
         if not is_force:
             if is_morning and not (now_h == 9 and now_m >= 15):
-                print(f"🛑 [早盘窗口硬守卫拦截] 当前时间 {datetime.now().strftime('%H:%M:%S')} 非 09:15~09:59 早盘窗口，硬锁拒绝发射早盘卡！")
+                print(f"🛑 [早盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 09:15~09:59 早盘窗口，拒绝发射！")
                 return
             if not is_morning and not ((now_h == 14 and now_m >= 35) or (now_h == 15 and now_m <= 10)):
-                print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {datetime.now().strftime('%H:%M:%S')} 非 14:35~15:10 尾盘决策窗口，硬锁拒绝发射尾盘卡！")
+                print(f"🛑 [尾盘窗口硬守卫拦截] 当前时间 {now_dt.strftime('%H:%M:%S')} 非 14:35~15:10 尾盘决策窗口，拒绝发射！")
                 return
 
         decision = self.calculate_strategy_signal(persist=not dry_run)
@@ -727,24 +704,23 @@ class StarBankOmniV59Notifier:
         print("\n" + card_md + "\n")
 
         if dry_run:
-            print("💡 [Dry-run 演练模式] 不执行实际企业微信推送。")
+            print("💡 [Dry-run 演练模式] 不写入状态且不执行实际推送。")
             return
 
         if not send_push:
             print("💡 [本地计算模式] 未附加 --push，仅在控制台输出卡片，不发送网络推送。")
             return
 
-        # 去重检查 (基于时段、目标权重和决策内容哈希，早盘与尾盘完全解耦)
         period_tag = "MORNING_0926" if is_morning else "AFTERNOON_1448"
-        summary_str = f"{period_tag}_{decision['target_weights']}_{decision['stage_desc']}_{datetime.now().strftime('%Y-%m-%d')}"
-        curr_hash = hashlib.md5(summary_str.encode('utf-8')).hexdigest()
+        summary_str = f"{period_tag}_{decision['target_weights']}_{decision['stage_desc']}_{now_dt.strftime('%Y-%m-%d')}"
+        curr_hash = hashlib.md5(summary_str.encode("utf-8")).hexdigest()
 
         if not force_push and os.path.exists(self.cache_path):
             try:
-                with open(self.cache_path, 'r', encoding='utf-8') as f:
+                with open(self.cache_path, "r", encoding="utf-8") as f:
                     cache_data = json.load(f)
-                    if cache_data.get('hash') == curr_hash:
-                        print("ℹ️ 检测到今日相同信号已成功推送，跳过重复通知 (使用 --force 可强制触发)")
+                    if cache_data.get("hash") == curr_hash:
+                        print("ℹ️ 检测到今日同窗口相同信号已成功推送，跳过重复通知 (使用 --force 可强制触发)")
                         return
             except Exception:
                 pass
@@ -752,30 +728,28 @@ class StarBankOmniV59Notifier:
         success = self.send_wecom_notification(card_md)
         if success:
             try:
-                with open(self.cache_path, 'w', encoding='utf-8') as f:
-                    json.dump({
-                        'hash': curr_hash,
-                        'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    }, f, indent=2)
+                with open(self.cache_path, "w", encoding="utf-8") as f:
+                    json.dump({"hash": curr_hash, "timestamp": now_dt.strftime("%Y-%m-%d %H:%M:%S")}, f, indent=2)
             except Exception:
                 pass
 
 
-StarBankOmniV58Notifier = StarBankOmniV59Notifier  # 保持向后兼容性别名
+StarBankOmniV58Notifier = StarBankOmniV59Notifier
 
 
 def main():
-    import argparse
-    parser = argparse.ArgumentParser(description="科创-银行轮动 V5.9 Apex-Master 决策雷达")
-    parser.add_argument('--push', action='store_true', help='执行企业微信推送')
-    parser.add_argument('--force', action='store_true', help='忽略重复推送缓存限制与时间窗口硬锁')
-    parser.add_argument('--force-trade-day', action='store_true', help='忽略交易日检查')
-    parser.add_argument('--dry-run', action='store_true', help='仅计算并打印卡片，不发送网络请求')
+    parser = argparse.ArgumentParser(description="科创-银行轮动 · 极简 D 版 (5万元小资金专属)")
+    parser.add_argument("--push", action="store_true", help="执行飞书/企业微信推送")
+    parser.add_argument("--force", "-f", action="store_true", help="忽略重复推送缓存限制与时间窗口硬锁")
+    parser.add_argument("--force-trade-day", action="store_true", help="忽略交易日检查")
+    parser.add_argument("--dry-run", action="store_true", help="仅计算并打印卡片，不写状态、不发送网络请求")
+    parser.add_argument("--slots", type=int, default=DEFAULT_SLOTS, choices=[1, 2], help="1=极简D单槽100%, 2=简化C双槽50%")
+    parser.add_argument("--cash", type=float, default=50000.0, help="参考总本金(元)，用于换算整手股数")
     args = parser.parse_args()
 
-    notifier = StarBankOmniV59Notifier()
+    notifier = StarBankOmniV59Notifier(slots=args.slots, cash=args.cash)
     notifier.run(send_push=(args.push or args.force), force_push=args.force, dry_run=args.dry_run)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

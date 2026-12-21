@@ -72,9 +72,9 @@ jobs:
           python godking_ultimate_notifier.py --morning --push
 
       # ----------------------------------------------------------------------
-      # 阶段 2: 09:26 准点触发【科创-银行轮动ETF策略 (V5.9 Apex-Master)】开盘态势速查
+      # 阶段 2: 09:26 准点触发【科创-银行轮动 · 极简 D 版 (5万小资金专属)】开盘态势速查
       # ----------------------------------------------------------------------
-      - name: 🚀 [阶段 2] 执行 科创-银行轮动ETF策略 早盘开盘态势速查
+      - name: 🚀 [阶段 2] 执行 科创-银行轮动 (极简 D 版) 早盘开盘态势速查
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
         env:
           CHINEXT_BANK_WEBHOOK: ${{ secrets.CHINEXT_BANK_WEBHOOK }}
