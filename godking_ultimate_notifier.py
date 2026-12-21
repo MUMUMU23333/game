@@ -611,27 +611,30 @@ class GodKingUltimateNotifier:
         curr_name = ASSET_NAMES.get(curr_holding, curr_holding) if curr_holding else "无持仓 / 双核防守"
         exec_name = ASSET_NAMES.get(exec_code, exec_code) if exec_code else "双核避险 (50%黄金ETF + 50%农业银行)"
 
+        curr_red = f"<font color='red'>**{curr_name} ({curr_holding})**</font>" if curr_holding else "**无持仓 / 双核防守**"
+        exec_red = f"<font color='red'>**{exec_name} ({exec_code})**</font>" if exec_code else "<font color='red'>**双核避险 (50%黄金ETF 518880 + 50%农业银行 601288)**</font>"
+
         # 1. 核心操作指令判定 (Action-First)
         if exec_code == curr_holding and exec_code is not None:
             action_tag = "【继续持有 · 顺风续航】"
             action_color = "🟢"
-            action_desc = f"{action_color} **操作指令**: **{action_tag}** · 锁仓标的: **{exec_name} ({exec_code})**"
-            action_box = f"> {action_desc}\n> 💡 **持仓状态**: 当前持仓 **{curr_name}** 处于多头主升通道，未触发止损与破位，继续持有！"
+            action_desc = f"{action_color} **操作指令**: **{action_tag}** · 锁仓标的: {exec_red}"
+            action_box = f"> {action_desc}\n> 💡 **持仓状态**: 当前持仓 {curr_red} 处于多头主升通道，未触发止损与破位，继续持有！"
         elif exec_code is not None and curr_holding is None:
             action_tag = f"【执行建仓 · 买入 {exec_name}】"
             action_color = "🎯"
             action_desc = f"{action_color} **操作指令**: **{action_tag}** · 目标敞口 **100%**"
-            action_box = f"> {action_desc}\n> 🚀 **交易动作**: 发现全域多头突破龙头 **{exec_name} ({exec_code})**，动量达标，尾盘 14:30 执行建仓！"
+            action_box = f"> {action_desc}\n> 🚀 **交易动作**: 发现全域多头突破龙头 {exec_red}，动量达标，尾盘 14:30 执行建仓！"
         elif exec_code is not None and exec_code != curr_holding:
             action_tag = f"【执行换仓 · 换入 {exec_name}】"
             action_color = "🔄"
             action_desc = f"{action_color} **操作指令**: **{action_tag}**"
-            action_box = f"> {action_desc}\n> ⚠️ **换仓动作**: 尾盘 14:30 **卖出原持仓 {curr_name} ({curr_holding})** ➔ **100% 调仓买入新龙头 {exec_name} ({exec_code})**！"
+            action_box = f"> {action_desc}\n> ⚠️ **换仓动作**: 尾盘 14:30 **卖出原持仓** {curr_red} ➔ **100% 调仓买入新龙头** {exec_red}！"
         else:
             action_tag = "【双核避险 · 黄金+农行】"
             action_color = "🛡️"
             action_desc = f"{action_color} **操作指令**: **{action_tag}** · 目标配比 **50% 黄金ETF + 50% 农业银行**"
-            action_box = f"> {action_desc}\n> 🛡️ **防御动作**: 全池暂无多头达标标的或触发风控断路，切换双核避险防守（50% 黄金ETF + 50% 农业银行）！"
+            action_box = f"> {action_desc}\n> 🛡️ **防御动作**: 全池暂无多头达标标的或触发风控断路，切换双核避险防守（<font color='red'>**黄金ETF 518880**</font> + <font color='red'>**农业银行 601288**</font>）！"
 
         # 2. 精确买入与资金计算 (清晰标明实付款与留存现金，杜绝算术假象)
         alloc_lines = []
@@ -652,12 +655,12 @@ class GodKingUltimateNotifier:
             cash_left_4w = amt_4w - cost_4w
 
             alloc_lines.append(
-                f"> 🎯 **【买入/配比】{name} ({c})**：目标配比 **`{w:.0f}%`** (现价: ¥{price:.3f} | {chg_str})\n"
+                f"> 🎯 **【买入/配比】** <font color='red'>**{name} ({c})**</font>：目标配比 **`{w:.0f}%`** (现价: ¥{price:.3f} | {chg_str})\n"
                 f"> 　• 🛡️ **4万元预算额度**: **`¥{amt_4w:,.0f} 元`** ➔ 挂单 **`{shares_4w:,} 股`** ({shares_4w//100}手)\n"
                 f"> 　• 💰 **实际成交占用**: **`¥{cost_4w:,.2f} 元`** (结余现金: **`¥{cash_left_4w:,.2f} 元`**)"
             )
             table_lines.append(
-                f"> | **{name}** (`{c}`) | `{w:.0f}%` | **{shares_4w:,}股** | ¥{cost_4w:,.0f} | ¥{cash_left_4w:,.0f} | **{shares_4w//100}手** |"
+                f"> | <font color='red'>**{name}**</font> (<font color='red'>**{c}**</font>) | `{w:.0f}%` | **{shares_4w:,}股** | ¥{cost_4w:,.0f} | ¥{cash_left_4w:,.0f} | **{shares_4w//100}手** |"
             )
 
         alloc_text = "\n>\n".join(alloc_lines) if alloc_lines else "> 🛡️ 暂无持仓配置"
@@ -686,7 +689,7 @@ class GodKingUltimateNotifier:
 
         card = f"""### 👑【终极神王体 · 49矛精锐极限收益版 (49-Spears)】
 > ⏰ **决策时钟**: `{ts}` (尾盘 14:30 最终定仓确认 · 👑 49矛精锐矩阵)
-> 🛡️ **当前持仓**: **{curr_name} {f'({curr_holding})' if curr_holding else ''}**
+> 🛡️ **当前持仓**: {curr_red}
 > 🎯 **核心决策**: **{action_tag}** · 目标敞口 **`{stage_exp*100:.0f}%`**
 > 🏛️ **宏观战况**: {scissors['status_str']}
 > 🚦 **状态判定**: **{stage_desc}**
@@ -841,7 +844,7 @@ class GodKingUltimateNotifier:
 
         if pending:
             pending_box = f"""> 🎯 **【挂起买单执行任务】**:
-> 🏷️ **目标龙头**: **{pending['name']} ({pending['code']})**
+> 🏷️ **目标龙头**: <font color='red'>**{pending['name']} ({pending['code']})**</font>
 > 📊 **09:25 集合竞价开盘价**: `¥{pending['open_price']:.2f}` (开盘涨幅: `{pending['open_change_pct']:+.2f}%`)
 > 💰 **竞价成交额**: `{pending['open_amount']/10000:.1f} 万元`
 > 🚦 **盘口判定**: **{pending['action_title']}**
@@ -866,7 +869,7 @@ class GodKingUltimateNotifier:
 
         if holding:
             amt_flag = "📈" if holding['open_change_pct'] >= 0 else "📉"
-            holding_section = f"""> 🏛️ **当前持仓标的**: **{holding['name']} ({holding['code']})** {amt_flag}
+            holding_section = f"""> 🏛️ **当前持仓标的**: <font color='red'>**{holding['name']} ({holding['code']})**</font> {amt_flag}
 > ⏱️ **今开盘表现**: `¥{holding['open_price']:.2f}` (隔夜涨跌: `{holding['open_change_pct']:+.2f}%` · 累计浮动: `{holding['unrealized_pct']:+.2f}%`)"""
         else:
             holding_section = f"""> 🛡️ **当前持仓状态**: 50% 黄金 (518880) + 50% 农业银行 (601288) 双核避险底仓"""
