@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-21",
-  "lock_time": "2026-12-21 14:48:01",
+  "date": "2026-12-22",
+  "lock_time": "2026-12-22 14:48:01",
   "decision": {
-    "check_time": "2026-12-21 14:48:01",
-    "state": "🚀 月度全资产轮动 (榜首 [建信新兴市场混合(QDII)C(全球AI芯片)])",
+    "check_time": "2026-12-22 14:48:01",
+    "state": "🚀 月度全资产轮动 (榜首 [华夏动漫游戏ETF联接C])",
     "gold_desc": "黄金处于常态",
     "best_tech": {
-      "code": "018147",
-      "name": "建信新兴市场混合(QDII)C(全球AI芯片)",
-      "score": 13.59
+      "code": "012769",
+      "name": "华夏动漫游戏ETF联接C",
+      "score": 4.88
     },
     "track1": {
       "track_key": "track1",
       "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第17天】",
-      "friction_status": "🔒 30天降频锁仓中 (17/30天) · 已满7天免赎",
-      "holding_days": 17,
+      "action_title": "🔒【30天降频锁生效 · 持仓第18天】",
+      "friction_status": "🔒 30天降频锁仓中 (18/30天) · 已满7天免赎",
+      "holding_days": 18,
       "target_fund": "024417",
       "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": -0.37,
-      "est_nav": 1.9318,
+      "est_pct": -5.12,
+      "est_nav": 1.8281,
       "timesfm_tag": "常态通道",
-      "reason": "挑战者 [建信新兴市场混合(QDII)C(全球AI芯片)] 虽暂居榜首 (+13.59分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [华夏动漫游戏ETF联接C] 虽暂居榜首 (+4.88分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "track3": {
       "track_key": "track3",
       "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第13天】",
-      "friction_status": "🔒 30天降频锁仓中 (13/30天) · 已满7天免赎",
-      "holding_days": 13,
+      "action_title": "🔒【30天降频锁生效 · 持仓第14天】",
+      "friction_status": "🔒 30天降频锁仓中 (14/30天) · 已满7天免赎",
+      "holding_days": 14,
       "target_fund": "005494",
       "target_name": "鑫元价值精选混合C",
-      "est_pct": -0.29,
-      "est_nav": 1.3898,
+      "est_pct": -0.81,
+      "est_nav": 1.3692,
       "timesfm_tag": "常态通道",
-      "reason": "挑战者 [建信新兴市场混合(QDII)C(全球AI芯片)] 虽暂居榜首 (+13.59分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "挑战者 [华夏动漫游戏ETF联接C] 虽暂居榜首 (+4.88分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",
-    "est_pct": -0.37,
+    "est_pct": -5.12,
     "us_premarket": {
       "avg_pct": 0.0,
       "detail": ""
