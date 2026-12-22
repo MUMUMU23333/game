@@ -24,7 +24,7 @@ class TestChinextBankLite(unittest.TestCase):
         self.assertEqual(len(lite.ATTACK_POOL), 9)
         self.assertIn("159530", lite.ATTACK_POOL)
         self.assertIn("518880", lite.ASSET_NAMES)
-        self.assertIn("601288", lite.ASSET_NAMES)
+        self.assertIn("601988", lite.ASSET_NAMES)
         self.assertIs(lite.StarBankOmniV58Notifier, lite.StarBankOmniV59Notifier)
 
     def test_math_guards(self):

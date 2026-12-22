@@ -3,7 +3,7 @@
 科创-银行轮动策略 · 极简 D 版 (5万元小资金专属 · 线上/线下统一部署版)
 --------------------------------------------------------------------------------
 核心配置:
-  • 9 只核心进攻 + 2 只极简防守 (518880 黄金 + 601288 农业银行)
+  • 9 只核心进攻 + 2 只极简防守 (518880 黄金 + 601988 中国银行)
   • 单槽 100% 集中轮动 (支持 --slots 2 一键切双槽 50%/50%)
   • WLS15 × (0.5 + ER20) 打分 + ER(20) ≥ 0.25 + 均线多头锁
   • 黄金破位盾带 3 个交易日冷却期 (消灭 1 日往返闪跳摩擦)
@@ -48,7 +48,7 @@ ATTACK_POOL: List[str] = [
 ]
 
 DEFENSE_GOLD = "518880"
-DEFENSE_BANK = "601288"
+DEFENSE_BANK = "601988"
 
 # 分标的溢价上限 (%)：适配场外停申购/额度受限后的常态溢价中枢，仅拦截情绪加速过热段
 QDII_PREMIUM_LIMITS: Dict[str, float] = {
@@ -69,7 +69,7 @@ ASSET_NAMES: Dict[str, str] = {
     "159985": "豆粕ETF华夏",
     "501046": "财通福鑫定开混合LOF",
     "518880": "黄金ETF华安",
-    "601288": "农业银行",
+    "601988": "中国银行",
 }
 
 WLS_WINDOW = 15
@@ -200,11 +200,11 @@ def update_gold_shield(gold_df: pd.DataFrame, prev_cooldown: int = 0) -> Tuple[b
     黄金破位盾 (带 3 日冷却期，消灭 1 日往返闪跳摩擦):
       - 若 518880 < MA20 且 近5日跌幅 < -2.5%: 立即激活盾并重置冷却=3
       - 否则若上一交易日仍在冷却期内 (prev_cooldown > 0): 保持盾开启，冷却减 1
-      - 否则: 正常 50%黄金 + 50%农行
+      - 否则: 正常 50%黄金 + 50%中行
     """
     ok, _ = validate_kline_df(gold_df)
     if not ok:
-        return True, GOLD_SHIELD_COOLDOWN_DAYS, "黄金数据异常(保守切100%农行)"
+        return True, GOLD_SHIELD_COOLDOWN_DAYS, "黄金数据异常(保守切100%中行)"
     arr = pd.to_numeric(gold_df["close"], errors="coerce").values.astype(float)
     p = arr[-1]
     ma20 = float(np.mean(arr[-20:]))
@@ -214,7 +214,7 @@ def update_gold_shield(gold_df: pd.DataFrame, prev_cooldown: int = 0) -> Tuple[b
     if raw_brk:
         return True, GOLD_SHIELD_COOLDOWN_DAYS, f"已触发(黄金5日{r5:+.2f}%破MA20 · 锁定冷却{GOLD_SHIELD_COOLDOWN_DAYS}日)"
     if prev_cd > 0:
-        return True, prev_cd - 1, f"冷却保护中(剩余{prev_cd - 1}日 · 维持100%农行)"
+        return True, prev_cd - 1, f"冷却保护中(剩余{prev_cd - 1}日 · 维持100%中行)"
     return False, 0, f"正常(黄金MA20={(p/ma20-1)*100:+.2f}%, 5日{r5:+.2f}%)"
 
 
@@ -294,11 +294,11 @@ def build_stage_desc(target_weights: Dict[str, float], picked_codes: List[str], 
         return f"🚀 {'单槽100%' if k_slots == 1 else f'{k_slots}槽等权'}进攻 ({picks})"
     if picked_codes:
         picks = " + ".join(f"{c} {ASSET_NAMES.get(c, c)}" for c in picked_codes)
-        shield_tag = "农行盾" if gold_shield else "黄金+农行防守"
+        shield_tag = "中行盾" if gold_shield else "黄金+中行防守"
         return f"⚖️ 半仓进攻+半仓防守 ({picks} | {shield_tag})"
     if gold_shield:
-        return "🛡️ 黄金破位盾 (100% 农业银行避险)"
-    return "🛡️ 空仓防守态 (50% 黄金ETF + 50% 农业银行)"
+        return "🛡️ 黄金破位盾 (100% 中国银行避险)"
+    return "🛡️ 空仓防守态 (50% 黄金ETF + 50% 中国银行)"
 
 
 def compute_decision(
