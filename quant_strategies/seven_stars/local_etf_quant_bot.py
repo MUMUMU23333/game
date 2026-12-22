@@ -396,10 +396,12 @@ def run_strategy_check():
     # 3. 产生操作信号与决策
     action_type = "HOLD"
     action_msg = ""
+    is_rebalanced = False
     
     if current_holding and current_holding != CONFIG["defensive_etf"]:
         if curr_hold_price <= stop_loss_price and entry_price > 0:
             action_type = "STOP_LOSS"
+            is_rebalanced = True
             hold_name = CONFIG["etf_names"].get(current_holding, current_holding)
             def_code = CONFIG["defensive_etf"]
             def_name = CONFIG["etf_names"].get(def_code, def_code)
@@ -411,16 +413,31 @@ def run_strategy_check():
             state["holding_shares"] = def_shares
             state["cash"] = total_assets - (def_shares * def_price)
             state["entry_date"] = today_str
-            action_msg = f"🚨 **【触发原版 5% 硬止损】**\n> 止损标的：**{current_holding} {hold_name}**\n> 成本价：`¥{entry_price:.3f}` ➔ 现价：`¥{curr_hold_price:.3f}` (亏损 `{pnl_pct:.2f}%`)\n> 决策建议：**立即清仓卖出，切换至防御标的 {def_code} ({def_name})**"
+            action_msg = (
+                f"🚨 **今日操作：【止损清仓 ➔ 切防御】**\n"
+                f"> • **卖出**：<font color=\"green\">**{current_holding} {hold_name}**</font>（清仓 `{holding_shares:,}` 股，现价 `¥{curr_hold_price:.3f}`）\n"
+                f"> • **买入**：<font color=\"red\">**{def_code} {def_name}**</font>（防御避险，参考价 `¥{def_price:.3f}`，约 `{def_shares:,}` 股）\n"
+                f"> • **原因**：触发 -5% 硬止损（成本 `¥{entry_price:.3f}` → 现价 `¥{curr_hold_price:.3f}`，亏损 `{pnl_pct:.2f}%`）"
+            )
 
     if action_type != "STOP_LOSS":
         if target_code == current_holding:
+            hold_name = CONFIG["etf_names"].get(current_holding, current_holding)
             if current_holding == CONFIG["defensive_etf"]:
-                action_msg = f"🛡️ **【继续维持防御状态】**\n> 当前持仓：**{current_holding} {CONFIG['etf_names'].get(current_holding, '')}**\n> 决策建议：全域进攻标的动量均 ≤ 0，维持防御标的避险，无需调仓"
+                action_msg = (
+                    f"🛡️ **今日操作：【继续持有防御，无需买卖】**\n"
+                    f"> • **继续持有**：**{current_holding} {hold_name}**\n"
+                    f"> • **原因**：全域进攻标的动量均 ≤ 0，维持防御避险"
+                )
             else:
                 top_sc = scores[0][2] if scores else 0.0
-                action_msg = f"🛡️ **【继续持有最强龙头】**\n> 当前持仓：**{current_holding} {CONFIG['etf_names'].get(current_holding, '')}**\n> 动量优势：**{top_sc:.3f}** (稳居榜首，继续持有吃满波段)"
+                action_msg = (
+                    f"🛡️ **今日操作：【继续持有龙头，无需买卖】**\n"
+                    f"> • **继续持有**：**{current_holding} {hold_name}**\n"
+                    f"> • **原因**：动量得分 `{top_sc:.3f}` 稳居榜首，继续持有吃满波段"
+                )
         else:
+            is_rebalanced = True
             prev_name = CONFIG["etf_names"].get(current_holding, current_holding)
             _, t_price = get_etf_data(target_code)
             t_price = t_price if t_price else 1.0
@@ -432,15 +449,26 @@ def run_strategy_check():
             state["entry_date"] = today_str
             
             if target_code == CONFIG["defensive_etf"]:
-                action_msg = f"⚠️ **【转入防御状态】**\n> 原因：所有进攻 ETF 动量均未达标或触发风控\n> 建议卖出：`{current_holding} ({prev_name})`\n> 建议买入：**{target_code} ({target_name})** (防御标的避险)"
+                action_msg = (
+                    f"⚠️ **今日操作：【卖出进攻 ➔ 买入防御】**\n"
+                    f"> • **卖出**：<font color=\"green\">**{current_holding} {prev_name}**</font>（全部卖出 `{holding_shares:,}` 股，参考价 `¥{curr_hold_price:.3f}`）\n"
+                    f"> • **买入**：<font color=\"red\">**{target_code} {target_name}**</font>（全仓防御避险，参考价 `¥{t_price:.3f}`，约 `{new_shares:,}` 股）\n"
+                    f"> • **原因**：所有进攻 ETF 动量均未达标或触发风控"
+                )
             else:
-                action_msg = f"🔥 **【触发原版调仓换股信号】**\n> 建议卖出：`{current_holding} ({prev_name})`\n> 建议全仓买入：**{target_code} ({target_name})**\n> 买入参考价：`¥{t_price:.3f}` 元 (约 `{new_shares:,}` 股)\n> 动量得分：**{scores[0][2]:.3f}** (全市场动量第一名)"
+                action_msg = (
+                    f"🔥 **今日操作：【调仓换股】**\n"
+                    f"> • **卖出**：<font color=\"green\">**{current_holding} {prev_name}**</font>（全部卖出 `{holding_shares:,}` 股，参考价 `¥{curr_hold_price:.3f}`）\n"
+                    f"> • **买入**：<font color=\"red\">**{target_code} {target_name}**</font>（全仓买入，参考价 `¥{t_price:.3f}`，约 `{new_shares:,}` 股）\n"
+                    f"> • **原因**：动量得分 `{scores[0][2]:.3f}`（全市场动量第一）"
+                )
 
     # 保存状态
     save_state(state)
     
-    # 4. 组装企业微信 Markdown 富文本卡片（包含全量持仓仓位与盈亏透视）
+    # 4. 组装飞书 / 企业微信 Markdown 富文本卡片（包含全量持仓仓位与盈亏透视）
     hold_name_str = CONFIG["etf_names"].get(current_holding, "100% 现金")
+    pos_section_title = "📦 【调仓前持仓结算快照】" if is_rebalanced else "📦 【当前持仓与生死线风控】"
     
     markdown_content = f"""# 🛡️ 七星量化 尾盘决策报告 ({today_str} 14:48)
 > 📅 **计算时间**：`{time_str}` | 💰 **总资产**：`¥{total_assets:,.2f}` 元 (仓位: **{position_ratio:.1f}%**)
@@ -450,8 +478,8 @@ def run_strategy_check():
 {action_msg}
 
 ---
-### 📦 【当前持仓与生死线风控】
-• **当前标的**：**{current_holding} {hold_name_str}**
+### {pos_section_title}
+• **标的**：**{current_holding} {hold_name_str}**
 • **持仓数量**：`{holding_shares:,}` 股 (持仓市值 `¥{holding_value:,.2f}` 元)
 • **买入成本**：`¥{entry_price:.3f}` 元 (建仓日期: `{entry_date}`)
 • **最新现价**：`¥{curr_hold_price:.3f}` 元
@@ -462,7 +490,7 @@ def run_strategy_check():
 ### 📊 【全域动量天梯榜单 (加权拟合优度 R²)】
 {chr(10).join(scores_table)}
 
-> 💡 *风控提示：原版策略建议在每个交易日 14:47 卖出、14:48 买入执行。*
+> 💡 *执行提示：每个交易日 14:47 先卖出（绿色），14:48 再买入（红色）。*
 """
 
     # 5. 推送企业微信
