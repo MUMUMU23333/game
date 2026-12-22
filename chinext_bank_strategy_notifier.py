@@ -530,7 +530,12 @@ def save_cooldown_state(cooldown: int, date_str: str, path: str = STATE_FILE) ->
     save_state(data, path)
 
 
-def format_report(decision: dict, prices: Dict[str, float], total_cash: float = 50000.0) -> str:
+def format_report(
+    decision: dict,
+    prices: Dict[str, float],
+    total_cash: float = 50000.0,
+    prev_weights: Optional[Dict[str, float]] = None,
+) -> str:
     mode_tag = "单槽100%" if decision["k_slots"] == 1 else f"{decision['k_slots']}槽等权"
     now_h = datetime.now().hour
     period_desc = "早盘 09:26 集合竞价速查 (⚠️观察窗口·14:54最终定型)" if now_h < 12 else "尾盘 14:54 最终实操定型"
@@ -540,12 +545,47 @@ def format_report(decision: dict, prices: Dict[str, float], total_cash: float = 
         f"⚔️ 核心 9 矛 + 2 防守 | `WLS15×(0.5+ER20)` | `ER≥{ER_FLOOR:.2f}`",
         f"🛡 黄金破位盾：{decision['shield_desc']}",
         "",
-        f"**📌 今日目标仓位与整手参考（本金 `{total_cash:,.0f}` 元）**",
     ]
-    orders, rem = compute_lot_orders(decision["target_weights"], prices, total_cash)
+
+    # 对比上一状态计算今日买卖明细（绿色加粗=卖出/减仓，红色加粗=买入/加仓）
+    old_w = prev_weights if prev_weights is not None else decision.get("prev_weights")
+    new_w = decision.get("target_weights") or {}
+    bought_codes = set()
+    if isinstance(old_w, dict) and old_w:
+        all_codes = list(dict.fromkeys(list(old_w.keys()) + list(new_w.keys())))
+        sells, buys = [], []
+        for c in all_codes:
+            wo = float(old_w.get(c, 0.0) or 0.0)
+            wn = float(new_w.get(c, 0.0) or 0.0)
+            name = ASSET_NAMES.get(c) or ("农业银行" if c == "601288" else c)
+            if wn < wo - 0.05:
+                act = "全部卖出" if wn <= 0.05 else f"减仓 {wo - wn:.1f}%"
+                sells.append(
+                    f"• **卖出**：<font color=\"green\">**{c} {name}**</font>（{act}，`{wo:.1f}%` → `{wn:.1f}%`）"
+                )
+            elif wn > wo + 0.05:
+                act = "新买入" if wo <= 0.05 else f"加仓 {wn - wo:.1f}%"
+                bought_codes.add(c)
+                buys.append(
+                    f"• **买入**：<font color=\"red\">**{c} {name}**</font>（{act}，`{wo:.1f}%` → `{wn:.1f}%`）"
+                )
+        lines.append("**🚦 今日调仓指令**")
+        if sells or buys:
+            lines.extend(sells)
+            lines.extend(buys)
+        else:
+            lines.append("• 🛡️ **【维持原仓位，无需买卖】**")
+        lines.append("")
+
+    lines.append(f"**📌 今日目标仓位与整手参考（本金 `{total_cash:,.0f}` 元）**")
+    orders, rem = compute_lot_orders(new_w, prices, total_cash)
     for o in orders:
+        if (not old_w) or (o["code"] in bought_codes):
+            label = f"<font color=\"red\">**{o['code']} {o['name']}**</font>"
+        else:
+            label = f"**{o['code']} {o['name']}**（续持）"
         lines.append(
-            f"• <font color=\"red\">**{o['code']} {o['name']}**</font>：**`{o['w_pct']:.1f}%`** "
+            f"• {label}：**`{o['w_pct']:.1f}%`** "
             f"| 现价 `{o['price']:.3f}` → 约 **`{o['shares']} 股`**（`{o['lots']} 手`，约 `{o['est_amt']:,.0f} 元`）"
         )
     lines.append(f"• 预计剩余零头现金：`{rem:,.0f} 元`")
@@ -611,6 +651,7 @@ class StarBankOmniV59Notifier:
             dfs, premiums=premiums, k_slots=self.slots, prev_gold_cooldown=effective_prev_cd, held_codes=held_codes
         )
         decision["prices"] = prices
+        decision["prev_weights"] = prev_weights
         assert abs(sum(decision["target_weights"].values()) - 100.0) < 1e-6
 
         if persist:
