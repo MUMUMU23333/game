@@ -500,19 +500,27 @@ def load_state(path: str = STATE_FILE) -> dict:
     if not os.path.exists(path):
         return {}
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
-        return data if isinstance(data, dict) else {}
-    except Exception:
+        if not isinstance(data, dict):
+            print(f"⚠️ [科创-银行状态告警] {path} 非 JSON 对象，已忽略。")
+            return {}
+        return data
+    except Exception as e:
+        print(f"⚠️ [科创-银行状态告警] 读取 {path} 失败: {e}")
         return {}
 
 
 def save_state(state_data: dict, path: str = STATE_FILE) -> None:
+    tmp_path = path + ".tmp"
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(state_data, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception as e:
+        print(f"⚠️ [科创-银行状态告警] 原子写入 {path} 失败: {e}")
 
 
 def load_cooldown_state(path: str = STATE_FILE) -> Tuple[int, str]:

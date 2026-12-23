@@ -149,28 +149,41 @@ def send_wecom_markdown(webhook_url: str, title: str, content: str, max_retries:
 
 # ==================== 3. 本地状态机管理 ====================
 def load_state() -> dict:
-    """读取本地持仓状态"""
+    """读取本地持仓状态（兼容 UTF-8 BOM；文件存在但损坏时 Fail-Closed 熔断，严禁静默回退默认持仓）。"""
     state_file = CONFIG["state_file"]
-    if os.path.exists(state_file):
+    if not os.path.exists(state_file):
+        return {
+            "current_holding": "518880.XSHG",  # 仅首次初始化(文件不存在)时使用默认持仓
+            "entry_price": 8.95,
+            "holding_shares": 5500,
+            "cash": 775.0,
+            "entry_date": "2026-08-19",
+            "stop_loss_blacklist": {}
+        }
+    try:
+        with open(state_file, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if not isinstance(data, dict) or not data.get("current_holding"):
+            raise ValueError("持仓状态 JSON 缺少 current_holding 字段或非字典对象")
+        return data
+    except Exception as e:
+        err_msg = f"🛑 [七星持仓状态熔断] {state_file} 读取/解析失败，已中止本次计算防止误推假持仓！原因: {e}"
+        print(err_msg)
         try:
-            with open(state_file, "r", encoding="utf-8") as f:
-                return json.load(f)
+            send_wecom_markdown(CONFIG["wecom_webhook_url"], "七星量化状态异常熔断告警", f"**{err_msg}**")
         except Exception:
             pass
-    return {
-        "current_holding": "518880.XSHG",  # 默认当前持有黄金ETF
-        "entry_price": 8.95,               # 买入成本价
-        "holding_shares": 5500,            # 持仓股数
-        "cash": 775.0,                     # 账户闲置现金
-        "entry_date": "2026-08-19",
-        "stop_loss_blacklist": {}
-    }
+        raise RuntimeError(err_msg) from e
 
 def save_state(state: dict):
-    """保存本地持仓状态"""
+    """原子化保存本地持仓状态 (tmp -> fsync -> os.replace)，防止写一半损坏。"""
     state_file = CONFIG["state_file"]
-    with open(state_file, "w", encoding="utf-8") as f:
+    tmp_file = state_file + ".tmp"
+    with open(tmp_file, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_file, state_file)
 
 
 # ==================== 4. 高保真行情数据获取 ====================
