@@ -502,17 +502,16 @@ class GodKingUltimateNotifier:
             stage_exp = 1.0
             c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
             stage_desc = f"🔒 当前持仓 {c_nm} 触发一字跌停闭锁无法卖出，被动锁仓"
+        elif should_stop_to_defense and can_sell_today:
+            target_asset = None
+            stage_exp = 0.0
+            stage_desc = f"{stop_reason} ➔ 100% 切换至双核避险防守 (50%黄金ETF + 50%农业银行)"
         elif top1 is not None:
             if curr_holding == top1['code']:
-                if should_stop_to_defense and can_sell_today:
-                    target_asset = None
-                    stage_exp = 0.0
-                    stage_desc = f"{stop_reason} ➔ 100% 切换至双核避险防守 (50%黄金ETF + 50%农业银行)"
-                else:
-                    target_asset = curr_holding
-                    stage_exp = 1.0
-                    c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
-                    stage_desc = f"👑 稳健持仓续航 (继续持有龙头 {c_nm} · 动量分: {top1['score']:.2f})"
+                target_asset = curr_holding
+                stage_exp = 1.0
+                c_nm = ASSET_NAMES.get(curr_holding, curr_holding)
+                stage_desc = f"👑 稳健持仓续航 (继续持有龙头 {c_nm} · 动量分: {top1['score']:.2f})"
             elif curr_holding is not None:
                 curr_info = eval_map.get(curr_holding, {})
                 curr_score = curr_info.get('score', -999.0)
@@ -548,12 +547,12 @@ class GodKingUltimateNotifier:
             target_weights['518880'] = 50.0
             target_weights['601288'] = 50.0
 
-        # 持久化新状态
+        # 持久化新状态（curr_holding 必须推进为 exec_code，防止次日仍盯着旧持仓漏报止损）
         new_state = {
             'last_update': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             'stage_desc': stage_desc,
             'exec_code': exec_code,
-            'curr_holding': curr_holding,
+            'curr_holding': exec_code,
             'target_weights': target_weights,
             'defense_cooldown': 0,
             'caliber': '49矛精锐极限收益版_官方引擎对齐'
