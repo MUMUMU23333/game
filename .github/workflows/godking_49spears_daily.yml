@@ -13,6 +13,11 @@ on:
         required: false
         default: 'false'
         type: boolean
+      force_push:
+        description: '是否强制推送并忽略时间窗口/去重缓存 (true/false)'
+        required: false
+        default: 'false'
+        type: boolean
 
 permissions:
   contents: write
@@ -56,7 +61,11 @@ jobs:
           if [ "${{ github.event_name == 'schedule' || !inputs.skip_wait }}" = "true" ]; then
             python precision_scheduler.py --target 14:30
           fi
-          python godking_ultimate_notifier.py --push
+          if [ "${{ inputs.force_push }}" = "true" ]; then
+            python godking_ultimate_notifier.py --push --force
+          else
+            python godking_ultimate_notifier.py --push
+          fi
 
       - name: 💾 原子化同步并持久化 49矛持仓状态与推送缓存
         if: "${{ (steps.guard.outputs.is_trade_day == 'true' || inputs.skip_wait) }}"
