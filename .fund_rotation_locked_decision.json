@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-28",
-  "lock_time": "2026-12-28 14:48:01",
+  "date": "2026-12-29",
+  "lock_time": "2026-12-29 14:48:02",
   "decision": {
-    "check_time": "2026-12-28 14:48:01",
-    "state": "🚀 月度全资产轮动 (榜首 [博时标普油气C(美股上游油气龙头)])",
+    "check_time": "2026-12-29 14:48:02",
+    "state": "🚀 月度全资产轮动 (榜首 [鑫元价值精选混合C])",
     "gold_desc": "黄金处于常态",
     "best_tech": {
-      "code": "018853",
-      "name": "博时标普油气C(美股上游油气龙头)",
-      "score": 2.87
+      "code": "005494",
+      "name": "鑫元价值精选混合C",
+      "score": 3.44
     },
     "track1": {
       "track_key": "track1",
       "label": "轨道A · 策略1 (10,000元 · r20>20%或Bias20>12%屏蔽)",
       "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第24天】",
-      "friction_status": "🔒 30天降频锁仓中 (24/30天) · 已满7天免赎",
-      "holding_days": 24,
+      "action_title": "🔒【30天降频锁生效 · 持仓第25天】",
+      "friction_status": "🔒 30天降频锁仓中 (25/30天) · 已满7天免赎",
+      "holding_days": 25,
       "target_fund": "024417",
       "target_name": "华夏上证科创板半导体材料设备C",
-      "est_pct": -0.57,
-      "est_nav": 1.6973,
-      "timesfm_tag": "常态通道",
-      "reason": "挑战者 [博时标普油气C(美股上游油气龙头)] 虽暂居榜首 (+2.87分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "est_pct": 0.29,
+      "est_nav": 1.7022,
+      "timesfm_tag": "⚠️ 击穿TimesFM下轨(防守降权)",
+      "reason": "挑战者 [鑫元价值精选混合C] 虽暂居榜首 (+3.44分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
     },
     "track3": {
       "track_key": "track3",
       "label": "轨道B · 策略3 (10,000元 · 近3日r3>4%屏蔽)",
-      "action_type": "HOLD_LOCKED_30D",
-      "action_title": "🔒【30天降频锁生效 · 持仓第20天】",
-      "friction_status": "🔒 30天降频锁仓中 (20/30天) · 已满7天免赎",
-      "holding_days": 20,
+      "action_type": "HOLD",
+      "action_title": "🟢【坚定持仓 · 零摩擦持有】",
+      "friction_status": "🔒 30天降频锁仓中 (21/30天) · 已满7天免赎",
+      "holding_days": 21,
       "target_fund": "005494",
       "target_name": "鑫元价值精选混合C",
-      "est_pct": -0.08,
-      "est_nav": 0.9992,
+      "est_pct": 0.38,
+      "est_nav": 1.4067,
       "timesfm_tag": "常态通道",
-      "reason": "挑战者 [博时标普油气C(美股上游油气龙头)] 虽暂居榜首 (+2.87分)，但当前持仓未满 30 天月度锁，拦截高频磨损。"
+      "reason": "当前持仓 [鑫元价值精选混合C] 趋势健康 (得分 +3.44)，继续持有。"
     },
     "target_fund": "024417",
     "target_name": "华夏上证科创板半导体材料设备C",
-    "est_pct": -0.57,
+    "est_pct": 0.29,
     "us_premarket": {
       "avg_pct": 0.0,
       "detail": ""
