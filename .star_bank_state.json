@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-12-29 14:54:05",
+  "last_update": "2026-12-30 14:54:05",
   "stage_desc": "🛡️ 空仓防守态 (50% 黄金ETF + 50% 中国银行)",
   "exec_code": "601988",
   "target_weights": {
@@ -9,6 +9,6 @@
   "peak_513100": 2.21,
   "entry_513100": 2.21,
   "gold_cooldown": 0,
-  "cooldown_date": "2026-12-29",
-  "last_date": "2026-12-29"
+  "cooldown_date": "2026-12-30",
+  "last_date": "2026-12-30"
 }
